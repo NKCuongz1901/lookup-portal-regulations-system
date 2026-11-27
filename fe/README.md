@@ -60,8 +60,9 @@ STUDENT/STAFF/ADMIN được chấp nhận. Token ở cookie HttpOnly `dau_porta
 không trả về JavaScript. Session/logout tương ứng ở `/api/public/auth/session`
 và `/api/public/auth/logout`; không thay đổi cookie quản trị `regula_session`.
 
-`/tra-cuu` yêu cầu đăng nhập, hỗ trợ tìm theo tên/mã văn bản, lọc loại, đơn vị ban
-hành, năm học, tags, phân trang, drawer chi tiết và tải file hiện hành. Bộ lọc và
+`/tra-cuu` yêu cầu đăng nhập, hỗ trợ tìm theo tên/mã và nội dung segment đã parse,
+lọc loại, đơn vị ban hành, năm học, tags, phân trang, drawer chi tiết và tải file
+hiện hành. Bộ lọc và
 văn bản đang mở được lưu trên URL, giữ lại sau khi đăng nhập. Danh mục giới thiệu
 ở các trang public vẫn là nội dung biên tập; bộ lọc tra cứu lấy từ dữ liệu đã xuất bản.
 `/login` và các màn hình admin/staff giữ luồng riêng.
@@ -70,8 +71,10 @@ BFF chỉ đọc `/api/portal/documents` chuyển tiếp tới BE `/api/v1/porta
 GET danh sách, `/filters`, `/{id}`, `/{id}/download-url`. Mọi request phải có tài
 khoản đang hoạt động với role STUDENT/STAFF/ADMIN. Chỉ trả văn bản `published`
 chưa xóa; không trả storage key, người tạo, lịch sử file hay kết quả extraction.
-Không hỗ trợ query chọn phiên bản cũ. Tìm kiếm hiện theo mã/tên, chưa tìm toàn văn
-PDF hoặc hỏi đáp AI. API quản trị vẫn giữ quyền ADMIN/STAFF.
+Không hỗ trợ query chọn phiên bản cũ. Tìm kiếm theo mã/tên và nội dung
+`document_segments` của phiên bản hiện hành (đã parse); mỗi kết quả có tối đa 2
+snippet khớp. Chưa tìm toàn văn raw PDF ngoài segment, chưa hỏi đáp AI. API quản
+trị vẫn giữ quyền ADMIN/STAFF.
 
 Trong chi tiết văn bản admin, **Xuất bản** gọi `PATCH /documents/{id}/publish`,
 yêu cầu file hiện hành ở R2; **Ẩn khỏi tra cứu** gọi `/hide`. Bản nháp không tự

@@ -93,10 +93,10 @@ export default function PublicLookup() {
   }
   const selectOptions = (rows: PortalLookup[] | undefined) => rows?.map(row => ({ value: row.id, label: row.name })) ?? [];
   return <main id="noi-dung" className={styles.page}>
-    <section className={styles.intro}><div className={common.container}><nav aria-label="Đường dẫn"><Link href="/">Trang chủ</Link><span>/</span><span>Tra cứu văn bản</span></nav><h1>Tra cứu văn bản & quy định</h1><p>Tìm văn bản đã công bố, xem thông tin và tải file hiện hành.</p></div></section>
+    <section className={styles.intro}><div className={common.container}><nav aria-label="Đường dẫn"><Link href="/">Trang chủ</Link><span>/</span><span>Tra cứu văn bản</span></nav><h1>Tra cứu văn bản & quy định</h1><p>Tìm theo tên, ký hiệu hoặc nội dung đã parse của văn bản đã công bố, rồi xem thông tin và tải file hiện hành.</p></div></section>
     <div className={`${common.container} ${styles.workspace}`}>
       <Form key={JSON.stringify(filters)} layout="vertical" initialValues={filters} onFinish={values => navigate(values)} className={styles.searchPanel}>
-        <div className={styles.searchRow}><Form.Item name="search" label="Tìm theo tên hoặc số / ký hiệu văn bản"><Input allowClear prefix={<SearchOutlined />} placeholder="Ví dụ: học phí, quy chế đào tạo…" maxLength={200} /></Form.Item><Button type="primary" htmlType="submit" icon={<SearchOutlined />}>Tìm kiếm</Button></div>
+        <div className={styles.searchRow}><Form.Item name="search" label="Tìm theo tên, số / ký hiệu hoặc nội dung văn bản"><Input allowClear prefix={<SearchOutlined />} placeholder="Ví dụ: học phí, miễn giảm, quy chế đào tạo…" maxLength={200} /></Form.Item><Button type="primary" htmlType="submit" icon={<SearchOutlined />}>Tìm kiếm</Button></div>
         <div className={styles.filters}>
           <Form.Item name="document_type_id" label="Loại văn bản"><Select allowClear showSearch={{ optionFilterProp: "label" }} placeholder="Tất cả loại" options={selectOptions(options.data?.data.document_types)} loading={options.loading} /></Form.Item>
           <Form.Item name="issuing_unit_id" label="Đơn vị ban hành"><Select allowClear showSearch={{ optionFilterProp: "label" }} placeholder="Tất cả đơn vị" options={selectOptions(options.data?.data.issuing_units)} loading={options.loading} /></Form.Item>
@@ -113,6 +113,12 @@ export default function PublicLookup() {
               <h3><button onClick={() => navigate({ ...filters, page, document: doc.id })}>{doc.title}</button></h3><p>{doc.issuing_unit?.name || "Chưa cập nhật đơn vị ban hành"}</p>
               <div className={styles.documentMeta}><span>Ban hành: {formatDate(doc.issue_date)}</span>{doc.academic_year && <span>Năm học: {doc.academic_year}</span>}</div>
               {doc.tags.length > 0 && <div className={styles.tags}>{doc.tags.map(tag => <Tag key={tag.id}>{tag.name}</Tag>)}</div>}
+              {!!doc.match_snippets?.length && <ul className={styles.snippets} aria-label="Đoạn nội dung khớp">
+                {doc.match_snippets.map((snippet, index) => <li key={`${doc.id}-${index}`}>
+                  <span>{[snippet.page_number ? `Trang ${snippet.page_number}` : null, snippet.section_title].filter(Boolean).join(" · ") || "Đoạn khớp"}</span>
+                  <p>{snippet.text}</p>
+                </li>)}
+              </ul>}
             </div><Button onClick={() => navigate({ ...filters, page, document: doc.id })} aria-label={`Xem chi tiết ${doc.code}`}>Chi tiết</Button>
           </article>)}
         </div> : <div className={styles.empty}><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={page > 1 ? "Trang này không còn kết quả." : "Chưa có văn bản phù hợp."} /><p>Thử từ khóa khác hoặc xóa bộ lọc để xem các văn bản đã công bố.</p><Button onClick={() => navigate({})}>Xem tất cả văn bản</Button></div>}

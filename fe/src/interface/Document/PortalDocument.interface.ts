@@ -1,9 +1,15 @@
 export interface PortalLookup { id: number; name: string }
+export interface PortalMatchSnippet {
+  page_number: number | null;
+  section_title: string | null;
+  text: string;
+}
 export interface PortalDocument {
   id: number; code: string; title: string;
   document_type: PortalLookup | null; issuing_unit: PortalLookup | null; tags: PortalLookup[];
   issue_date: string | null; effective_from: string | null; effective_until: string | null;
   academic_year: string | null;
+  match_snippets?: PortalMatchSnippet[];
 }
 export interface PortalDocumentDetail extends PortalDocument {
   description: string | null; applicable_subject_codes: string[]; published_at: string | null;

@@ -14,6 +14,7 @@
 .code { color: #65758d; font-size: .875rem; overflow-wrap: anywhere; }
 .documentMeta { display: flex; flex-wrap: wrap; gap: 8px 24px; color: #65758d; font-size: .8125rem; }
 .tags { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+.snippets { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; li { padding: 12px 14px; border-radius: 8px; background: #f5f8fc; border: 1px solid #e3ebf5; } span { display: block; font-size: .75rem; color: #5f7390; margin-bottom: 6px; } p { margin: 0; font-size: .875rem; color: #314860; line-height: 1.65; } }
 .empty { padding: 40px 20px; text-align: center; border: 1px solid #e0e7f0; border-radius: 10px; background: #fff; p { font-size: .875rem; color: #64748b; } }
 .pagination { margin-top: 28px; justify-content: center; }
 .detail { font-size: 1rem; h2 { font-size: 1.5rem; line-height: 1.5; margin: 14px 0 8px; color: #193654; overflow-wrap: anywhere; } :global(.ant-descriptions-item-label) { font-size: .875rem; } :global(.ant-descriptions-item-content) { font-size: 1rem; overflow-wrap: anywhere; } }
