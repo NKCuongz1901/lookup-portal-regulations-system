@@ -71,6 +71,18 @@ def archive_document(document_id: DocumentId, db: DB, actor: Editor):
     return success(data=DocumentDetail.model_validate(document), message="Document archived")
 
 
+@router.patch("/{document_id}/publish", response_model=ApiResponse[DocumentDetail])
+def publish_document(document_id: DocumentId, db: DB, actor: Editor):
+    document = services.set_publication(db, document_id, actor.id, publish=True)
+    return success(data=DocumentDetail.model_validate(document), message="Document published")
+
+
+@router.patch("/{document_id}/hide", response_model=ApiResponse[DocumentDetail])
+def hide_document(document_id: DocumentId, db: DB, actor: Editor):
+    document = services.set_publication(db, document_id, actor.id, publish=False)
+    return success(data=DocumentDetail.model_validate(document), message="Document hidden")
+
+
 @router.get("/{document_id}/versions", response_model=ApiResponse[list[DocumentVersionResponse]])
 def list_document_versions(
     document_id: DocumentId, filters: Annotated[DocumentVersionQuery, Query()], db: DB, actor: Editor,

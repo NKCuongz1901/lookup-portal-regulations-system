@@ -165,6 +165,27 @@ def archive_document(db: Session, document_id: int, actor_id: int) -> Document:
     return get_document(db, document_id)
 
 
+def set_publication(db: Session, document_id: int, actor_id: int, *, publish: bool) -> Document:
+    with commit_or_rollback(db):
+        document = get_document(db, document_id, for_update=True)
+        if document.publication_status == DocumentPublicationStatus.ARCHIVED:
+            raise HTTPException(409, "Archived documents cannot be published or hidden")
+        target = DocumentPublicationStatus.PUBLISHED if publish else DocumentPublicationStatus.HIDDEN
+        if publish:
+            version = repository.get_download_version(db, document_id, None)
+            if version is None or version.file.storage_provider != "r2":
+                raise HTTPException(409, "Upload a current R2 file before publishing")
+        elif document.publication_status not in (DocumentPublicationStatus.PUBLISHED, DocumentPublicationStatus.HIDDEN):
+            raise HTTPException(409, "Only published documents can be hidden")
+        if document.publication_status != target:
+            document.publication_status = target
+            document.updated_by = actor_id
+            document.updated_at = func.now()
+            if publish:
+                document.published_at = func.now()
+    return get_document(db, document_id)
+
+
 def _validate_file_content(extension: str, content: bytes) -> None:
     if extension == ".pdf":
         if not content.startswith(b"%PDF-"):
@@ -235,7 +256,14 @@ async def upload_version(
     try:
         with commit_or_rollback(db):
             # Lock the document row to serialize version numbers per document.
-            get_document(db, document_id, for_update=True)
+            document = get_document(db, document_id, for_update=True)
+            # A new file needs an explicit publication decision. Never expose
+            # an uploaded replacement automatically through an older approval.
+            if document.publication_status == DocumentPublicationStatus.PUBLISHED:
+                document.publication_status = DocumentPublicationStatus.DRAFT
+                document.published_at = None
+                document.updated_by = actor_id
+                document.updated_at = func.now()
             db.execute(
                 update(DocumentVersion)
                 .where(
