@@ -42,6 +42,37 @@ uvicorn app.main:app --reload
 #start celery
 celery -A app.core.celery_app.celery_app worker -l info --pool=solo
 
+## Cổng public DAU
+
+Trang chủ `/` là giao diện public của Đại học Kiến trúc Đà Nẵng, tham khảo bố cục
+thư viện IUH (https://lib.iuh.edu.vn/), dùng Ant Design và CSS Modules. Không có
+phần tin tức/sự kiện. Logo và ảnh Nhà trường nằm trong `public/images/dau/`;
+nguồn được ghi trong `public/images/dau/SOURCES.md`.
+
+Các route public: `/`, `/gioi-thieu`, `/danh-muc`, `/huong-dan`, `/lien-he`.
+Danh mục hiện là nội dung giới thiệu các nhóm chủ đề, chưa phải danh sách văn bản
+hay số liệu từ database. Các trang này không yêu cầu đăng nhập.
+
+Đăng nhập sinh viên: `/dang-nhap`. BFF `/api/public/auth/login` gọi API BE hiện có
+`POST /auth/login`, rồi `GET /auth/me`, qua `BACKEND_API_URL`
+(mặc định `http://127.0.0.1:8000/api/v1`). Chỉ tài khoản đang hoạt động có role
+STUDENT/STAFF/ADMIN được chấp nhận. Token ở cookie HttpOnly `dau_portal_session`,
+không trả về JavaScript. Session/logout tương ứng ở `/api/public/auth/session`
+và `/api/public/auth/logout`; không thay đổi cookie quản trị `regula_session`.
+
+`/tra-cuu` hiện chỉ kiểm tra đăng nhập và thông báo tính năng đang được chuẩn bị.
+Khách được chuyển đến `/dang-nhap?next=%2Ftra-cuu`; chưa có tìm kiếm hoặc API đọc
+văn bản cho sinh viên. `/login` và các màn hình admin/staff giữ luồng hiện tại.
+
+Chạy FE với Node 22.13+: `npm run dev`. Kiểm tra: `npm run test:portal-auth`,
+`npm run typecheck`, `npm run build`. Test portal auth dùng backend giả lập trong
+test, không cần tài khoản thật và không sửa database.
+
+Kiểm thử giao diện đăng nhập cô lập: sau khi build, chạy
+`node tests/serve-portal-smoke.mjs` rồi mở `http://127.0.0.1:3101`.
+Tài khoản giả lập: `student@example.test` / `portal-test-only`, chỉ hoạt động
+trong server thử nghiệm này. Ctrl-C dừng cả FE và backend giả lập.
+
 ## Đối chiếu trích xuất văn bản
 
 Vào **Văn bản → Chi tiết → Phiên bản → Đối chiếu trích xuất** trên một phiên bản

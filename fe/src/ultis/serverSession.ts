@@ -44,7 +44,10 @@ export function apiError(status: number, message: string) {
 
 export function sameOrigin(request: NextRequest) {
   const origin = request.headers.get("origin");
-  return !origin || origin === request.nextUrl.origin;
+  // NextURL normalizes 127.0.0.1 to localhost; browsers keep the original host
+  // in Origin. Compare against the actual request Host, including its port.
+  const host = request.headers.get("host") || request.nextUrl.host;
+  return !origin || origin === `${request.nextUrl.protocol}//${host}`;
 }
 
 export function clearSession(response: NextResponse) {
