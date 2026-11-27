@@ -37,12 +37,12 @@ export async function DELETE(request: NextRequest, context: { params: Promise<{ 
 
 export async function PATCH(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const path = (await context.params).path.join("/");
-  if (!/^(documents\/[1-9]\d*(?:\/archive)?|(?:document-types|issuing-units|tags)\/[1-9]\d*)$/.test(path)) return apiError(404, "Not found");
+  if (!/^(documents\/[1-9]\d*(?:\/(?:archive|publish|hide))?|(?:document-types|issuing-units|tags)\/[1-9]\d*)$/.test(path)) return apiError(404, "Not found");
   if (!sameOrigin(request)) return apiError(403, "Invalid origin");
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return apiError(401, "Authentication required");
   let body: string | undefined;
-  if (!path.endsWith("/archive")) {
+  if (!/\/(archive|publish|hide)$/.test(path)) {
     if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
       return apiError(415, "JSON content required");
     }

@@ -9,6 +9,7 @@ import { formatDate } from "@/ultis/format";
 import DocumentVersions from "./DocumentVersions";
 import DocumentForm from "./DocumentForm";
 import ArchiveDocument from "./ArchiveDocument";
+import PublishDocument from "./PublishDocument";
 import type { DocumentDetail as DocumentDetailData } from "@/interface/Document/Document.interface";
 import styles from "@/Components/DataPanel/DataPanel.module.scss";
 
@@ -17,15 +18,19 @@ export default function DocumentDetail({ id, onClose, onChanged }: { id: number;
   const [uploading, setUploading] = useState(false);
   const [archiving, setArchiving] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [publishing, setPublishing] = useState(false);
   const [updated, setUpdated] = useState<DocumentDetailData | null>(null);
   const loader = useCallback((signal: AbortSignal) => getDocument(id, signal), [id]);
   const { data, loading, error, reload } = useResource(loader);
   const doc = updated ?? (data?.data.id === id ? data.data : undefined);
-  const busy = uploading || archiving || editing;
+  const busy = uploading || archiving || editing || publishing;
   return <Drawer title="Chi tiết văn bản" open onClose={() => { if (!busy) onClose(); }} size={640}
     closable={!busy} keyboard={!busy} mask={{ closable: !busy }}
     footer={doc && !loading && !error && <Space wrap>
       <Button type="primary" icon={<EditOutlined />} disabled={busy} onClick={() => setEditing(true)}>Sửa thông tin</Button>
+      <PublishDocument document={doc} disabled={busy} onPendingChange={setPublishing} onChanged={document => {
+        setUpdated(document); onChanged(); void message.success(document.publication_status === "published" ? "Đã xuất bản văn bản cho sinh viên." : "Đã ẩn văn bản khỏi tra cứu.");
+      }} />
       <ArchiveDocument document={doc} disabled={busy} onPendingChange={setArchiving} onArchived={(document) => {
         setUpdated(document); onChanged();
         void message.success(`Đã lưu trữ văn bản ${document.code}.`);
@@ -47,7 +52,7 @@ export default function DocumentDetail({ id, onClose, onChanged }: { id: number;
         { key: "created", label: "Ngày tạo", children: formatDate(doc.created_at) },
         { key: "updated", label: "Cập nhật lần cuối", children: formatDate(doc.updated_at) },
         ]} /> },
-        { key: "versions", label: "Phiên bản", disabled: archiving || editing, children: <DocumentVersions key={id} documentId={id} onUploadingChange={setUploading} /> },
+        { key: "versions", label: "Phiên bản", disabled: archiving || editing || publishing, children: <DocumentVersions key={id} documentId={id} onUploadingChange={setUploading} onUploaded={() => { setUpdated(null); reload(); onChanged(); }} /> },
       ]} />
     </>}
     {editing && doc && <DocumentForm key={doc.id} document={doc} onClose={() => setEditing(false)} onSaved={(document) => {

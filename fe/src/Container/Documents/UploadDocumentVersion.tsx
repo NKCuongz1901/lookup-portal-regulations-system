@@ -69,6 +69,7 @@ export default function UploadDocumentVersion({ documentId, disabled, onUploaded
       okText="Tải lên" cancelText="Hủy" confirmLoading={uploading} okButtonProps={{ disabled: !files.length }}
       cancelButtonProps={{ disabled: uploading }} closable={!uploading} keyboard={!uploading} mask={{ closable: !uploading }}>
       <p className={styles.uploadNote}>File mới sẽ trở thành phiên bản đang sử dụng. Các phiên bản cũ vẫn được giữ lại.</p>
+      <p className={styles.uploadNote}>Văn bản đang xuất bản sẽ trở về bản nháp sau khi tải file mới. Bạn cần kiểm tra và xuất bản lại để sinh viên tiếp tục tra cứu.</p>
       {error && <Alert role="alert" type="error" showIcon title={error} className={styles.error} />}
       <Upload.Dragger accept=".pdf,.docx" multiple={false} maxCount={1} disabled={uploading} fileList={files}
         showUploadList={{ showPreviewIcon: false, showDownloadIcon: false, showRemoveIcon: !uploading }}

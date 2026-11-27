@@ -24,9 +24,10 @@ function fileSize(bytes: number) {
   return `${new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 }).format(amount)} ${unit}`;
 }
 
-export default function DocumentVersions({ documentId, onUploadingChange }: {
+export default function DocumentVersions({ documentId, onUploadingChange, onUploaded }: {
   documentId: number;
   onUploadingChange: (uploading: boolean) => void;
+  onUploaded?: () => void;
 }) {
   const [page, setPage] = useState(1);
   const [downloadingId, setDownloadingId] = useState<number | null>(null);
@@ -68,7 +69,7 @@ export default function DocumentVersions({ documentId, onUploadingChange }: {
       <div className={styles.actions}>
         <Button size="small" icon={<ReloadOutlined />} onClick={reload} loading={loading}>Làm mới</Button>
         <UploadDocumentVersion documentId={documentId} disabled={downloadingId !== null} onUploadingChange={onUploadingChange}
-          onUploaded={() => { setPage(1); setDownloadError(null); reload(); }} />
+          onUploaded={() => { setPage(1); setDownloadError(null); reload(); onUploaded?.(); }} />
       </div>
     </div>
     {downloadError && <Alert role="alert" type="error" showIcon title={downloadError} className={styles.error} />}

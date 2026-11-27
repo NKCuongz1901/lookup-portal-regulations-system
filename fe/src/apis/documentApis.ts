@@ -51,6 +51,10 @@ export async function archiveDocument(id: number) {
   return (await api.patch<ApiResponse<DocumentDetail>>(`${API_ROUTES.documents}/${id}/archive`)).data;
 }
 
+export async function setDocumentPublication(id: number, publish: boolean) {
+  return (await api.patch<ApiResponse<DocumentDetail>>(`${API_ROUTES.documents}/${id}/${publish ? "publish" : "hide"}`)).data;
+}
+
 export async function deleteDocument(id: number) {
   return (await api.delete<ApiResponse<null>>(`${API_ROUTES.documents}/${id}`)).data;
 }
