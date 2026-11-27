@@ -27,8 +27,7 @@ DocumentId = Annotated[int, Path(gt=0, le=9223372036854775807)]
 @router.get("", response_model=ApiResponse[list[PortalDocumentItem]])
 def list_documents(filters: Annotated[PortalDocumentFilter, Query()], db: DB, actor: Reader):
     documents, total = portal_service.list_documents(db, filters)
-    return success(data=[PortalDocumentItem.model_validate(row) for row in documents],
-                   meta=paginate(filters.page, filters.itemsPerPage, total))
+    return success(data=documents, meta=paginate(filters.page, filters.itemsPerPage, total))
 
 
 @router.get("/filters", response_model=ApiResponse[PortalFilterOptions])

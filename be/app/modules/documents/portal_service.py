@@ -5,10 +5,19 @@ from sqlalchemy.orm import Session
 from app.modules.document_metadata.models import DocumentType, IssuingUnit, Tag
 from app.modules.documents import repository, services
 from app.modules.documents.enums import DocumentPublicationStatus
-from app.modules.documents.models import Document, DocumentTag
+from app.modules.documents.models import Document, DocumentSegment, DocumentTag, DocumentVersion
 from app.modules.documents.portal_schemas import (
-    PortalDocumentDetail, PortalDocumentFilter, PortalFilterOptions, PortalLookup, PortalVersion,
+    PortalDocumentDetail,
+    PortalDocumentFilter,
+    PortalDocumentItem,
+    PortalFilterOptions,
+    PortalLookup,
+    PortalMatchSnippet,
+    PortalVersion,
 )
+
+SNIPPET_RADIUS = 80
+SNIPPETS_PER_DOCUMENT = 2
 
 
 def visible_conditions():
@@ -27,11 +36,78 @@ def visible_document(db: Session, document_id: int, *, lock=False):
     return document
 
 
-def list_documents(db: Session, filters: PortalDocumentFilter):
+def _search_term(value: str | None) -> str | None:
+    if value is None:
+        return None
+    term = value.strip()
+    return term or None
+
+
+def _content_snippet(content: str, term: str) -> str:
+    lowered = content.casefold()
+    needle = term.casefold()
+    index = lowered.find(needle)
+    if index < 0:
+        text = content[: SNIPPET_RADIUS * 2].strip()
+        return f"{text}…" if len(content) > len(text) else text
+    start = max(0, index - SNIPPET_RADIUS)
+    end = min(len(content), index + len(term) + SNIPPET_RADIUS)
+    text = content[start:end].strip()
+    if start > 0:
+        text = f"…{text}"
+    if end < len(content):
+        text = f"{text}…"
+    return text
+
+
+def _segment_document_ids(term: str):
+    return (
+        select(DocumentVersion.document_id)
+        .join(DocumentSegment, DocumentSegment.document_version_id == DocumentVersion.id)
+        .where(
+            DocumentVersion.is_current.is_(True),
+            DocumentSegment.content.icontains(term, autoescape=True),
+        )
+    )
+
+
+def _match_snippets(
+    db: Session, document_ids: list[int], term: str,
+) -> dict[int, list[PortalMatchSnippet]]:
+    if not document_ids:
+        return {}
+    rows = db.execute(
+        select(DocumentVersion.document_id, DocumentSegment)
+        .join(DocumentSegment, DocumentSegment.document_version_id == DocumentVersion.id)
+        .where(
+            DocumentVersion.document_id.in_(document_ids),
+            DocumentVersion.is_current.is_(True),
+            DocumentSegment.content.icontains(term, autoescape=True),
+        )
+        .order_by(DocumentVersion.document_id, DocumentSegment.segment_index)
+    ).all()
+    snippets: dict[int, list[PortalMatchSnippet]] = {document_id: [] for document_id in document_ids}
+    for document_id, segment in rows:
+        bucket = snippets.setdefault(document_id, [])
+        if len(bucket) >= SNIPPETS_PER_DOCUMENT:
+            continue
+        bucket.append(PortalMatchSnippet(
+            page_number=segment.page_number,
+            section_title=segment.section_title,
+            text=_content_snippet(segment.content, term),
+        ))
+    return snippets
+
+
+def list_documents(db: Session, filters: PortalDocumentFilter) -> tuple[list[PortalDocumentItem], int]:
     conditions = list(visible_conditions())
-    if filters.search:
-        conditions.append(or_(Document.title.icontains(filters.search, autoescape=True),
-                              Document.code.icontains(filters.search, autoescape=True)))
+    term = _search_term(filters.search)
+    if term:
+        conditions.append(or_(
+            Document.title.icontains(term, autoescape=True),
+            Document.code.icontains(term, autoescape=True),
+            Document.id.in_(_segment_document_ids(term)),
+        ))
     for field in ("document_type_id", "issuing_unit_id", "academic_year"):
         value = getattr(filters, field)
         if value is not None:
@@ -42,7 +118,13 @@ def list_documents(db: Session, filters: PortalDocumentFilter):
     query = repository.document_query().where(*conditions).order_by(
         Document.issue_date.desc().nullslast(), Document.id.desc(),
     ).offset((filters.page - 1) * filters.itemsPerPage).limit(filters.itemsPerPage)
-    return list(db.scalars(query)), total
+    documents = list(db.scalars(query))
+    items = [PortalDocumentItem.model_validate(document) for document in documents]
+    if term:
+        snippets = _match_snippets(db, [item.id for item in items], term)
+        for item in items:
+            item.match_snippets = snippets.get(item.id, [])
+    return items, total
 
 
 def detail(db: Session, document_id: int):

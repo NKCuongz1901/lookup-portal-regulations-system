@@ -2,8 +2,9 @@ from datetime import date, datetime, timezone
 from unittest.mock import Mock
 
 import pytest
+from sqlalchemy import select
 
-from app.models import Document, DocumentType, DocumentVersion, IssuingUnit, StoredFile, Tag
+from app.models import Document, DocumentSegment, DocumentType, DocumentVersion, IssuingUnit, StoredFile, Tag
 from app.modules.documents.models import DocumentTag
 from app.modules.documents.enums import DocumentPublicationStatus as Status
 
@@ -140,3 +141,45 @@ def test_deleted_published_document_immediately_disappears(client, headers, reco
     assert client.delete(f"/api/v1/documents/{doc.id}", headers=headers["ADMIN"]).status_code == 200
     assert client.get(f"{BASE}/{doc.id}", headers=headers["STUDENT"]).status_code == 404
     assert client.get(f"{BASE}/{doc.id}/download-url", headers=headers["STUDENT"]).status_code == 404
+
+
+def test_search_matches_current_version_segments_with_snippets(client, db, headers, records):
+    rows = records[0]
+    published = rows["published"]
+    draft = rows["draft"]
+    current = db.scalars(select(DocumentVersion).where(
+        DocumentVersion.document_id == published.id, DocumentVersion.is_current.is_(True),
+    )).one()
+    older = db.scalars(select(DocumentVersion).where(
+        DocumentVersion.document_id == published.id, DocumentVersion.is_current.is_(False),
+    )).one()
+    draft_current = db.scalars(select(DocumentVersion).where(
+        DocumentVersion.document_id == draft.id, DocumentVersion.is_current.is_(True),
+    )).one()
+    db.add_all([
+        DocumentSegment(document_version_id=current.id, segment_index=0, page_number=3,
+                        section_title="Điều 5", content="Sinh viên được miễn giảm học phí theo quy định hỗ trợ khó khăn."),
+        DocumentSegment(document_version_id=current.id, segment_index=1, page_number=4,
+                        section_title="Điều 6", content="Các khoản học phí phải nộp đúng hạn trước mỗi học kỳ."),
+        DocumentSegment(document_version_id=older.id, segment_index=0, page_number=1,
+                        content="Nội dung phiên bản cũ có miễn giảm học phí nhưng không được search."),
+        DocumentSegment(document_version_id=draft_current.id, segment_index=0, page_number=1,
+                        content="Bản nháp cũng nhắc miễn giảm học phí nhưng không public."),
+    ])
+    db.commit()
+
+    response = client.get(BASE, headers=headers["STUDENT"], params={"search": "miễn giảm học phí"})
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["meta"]["total"] == 1
+    assert payload["data"][0]["id"] == published.id
+    snippets = payload["data"][0]["match_snippets"]
+    assert len(snippets) == 1
+    assert snippets[0]["page_number"] == 3
+    assert snippets[0]["section_title"] == "Điều 5"
+    assert "miễn giảm học phí" in snippets[0]["text"].casefold()
+
+    title_only = client.get(BASE, headers=headers["STUDENT"], params={"search": "QC-0"}).json()
+    assert title_only["meta"]["total"] == 1
+    assert title_only["data"][0]["match_snippets"] == []
+

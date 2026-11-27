@@ -21,6 +21,12 @@ class PortalLookup(BaseModel):
     name: str
 
 
+class PortalMatchSnippet(BaseModel):
+    page_number: int | None = None
+    section_title: str | None = None
+    text: str
+
+
 class PortalDocumentItem(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
@@ -33,6 +39,7 @@ class PortalDocumentItem(BaseModel):
     effective_from: date | None
     effective_until: date | None
     academic_year: str | None
+    match_snippets: list[PortalMatchSnippet] = Field(default_factory=list)
 
 
 class PortalFile(BaseModel):
