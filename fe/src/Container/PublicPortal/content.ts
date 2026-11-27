@@ -2,6 +2,7 @@ export const portalLinks = [
   { href: "/", label: "Trang chủ" }, { href: "/gioi-thieu", label: "Giới thiệu" },
   { href: "/danh-muc", label: "Danh mục văn bản" }, { href: "/huong-dan", label: "Hướng dẫn" },
   { href: "/lien-he", label: "Liên hệ" },
+  { href: "/tra-cuu", label: "Tra cứu" },
 ];
 export const categories = [
   { id: "dao-tao", icon: "book", color: "blue", label: "Đào tạo & học vụ", tag: "HỌC TẬP", description: "Đồng hành cùng bạn trong từng học kỳ, từ đăng ký học phần đến hoàn thành chương trình.", topics: ["Quy chế đào tạo", "Đăng ký và quản lý học phần", "Kế hoạch học tập", "Tạm dừng và tiếp tục học"] },
@@ -15,6 +16,6 @@ export type PortalCategory = typeof categories[number];
 export const faqItems = [
   { key: "public", label: "Tôi có cần đăng nhập để xem website không?", children: "Bạn có thể xem trang chủ, giới thiệu, danh mục chủ đề, hướng dẫn và thông tin liên hệ mà không cần đăng nhập. Khi sử dụng chức năng tra cứu văn bản, bạn cần đăng nhập bằng tài khoản được cấp." },
   { key: "account", label: "Tôi sử dụng tài khoản nào để đăng nhập?", children: "Sử dụng email và mật khẩu của tài khoản đã được cấp trên cổng văn bản. Nếu chưa có tài khoản hoặc quên mật khẩu, vui lòng liên hệ cán bộ phụ trách để được hỗ trợ; không sử dụng mật khẩu của một hệ thống khác nếu chưa được hướng dẫn." },
-  { key: "lookup", label: "Tôi có thể bắt đầu tra cứu văn bản chưa?", children: "Chức năng tra cứu đang được chuẩn bị và sẽ được mở trong thời gian tới. Hiện tại bạn có thể đăng nhập, tìm hiểu các nhóm văn bản và xem hướng dẫn sử dụng cổng thông tin." },
+  { key: "lookup", label: "Tôi tra cứu và tải văn bản như thế nào?", children: "Sau khi đăng nhập, mở Tra cứu, nhập tên hoặc số / ký hiệu văn bản. Bạn có thể kết hợp bộ lọc loại văn bản, đơn vị ban hành, năm học và tags rồi bấm Tìm kiếm. Mở Chi tiết để xem thông tin và tải file hiện hành. Chỉ văn bản đã được công bố mới xuất hiện." },
   { key: "source", label: "Tôi nên làm gì khi cần xác nhận một quy định?", children: "Bạn nên đối chiếu văn bản gốc, ngày ban hành và phạm vi áp dụng. Khi có điểm chưa rõ, hãy liên hệ đơn vị phụ trách để được giải đáp trước khi thực hiện thủ tục." },
 ];

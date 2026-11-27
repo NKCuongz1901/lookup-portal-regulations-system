@@ -13,6 +13,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test:auth": "node --test tests/auth.test.mjs",
     "test:portal-auth": "node --test tests/portal-auth.test.mjs",
+    "test:portal-documents": "node --test tests/portal-documents.test.mjs",
     "test:extraction-review": "node --test tests/extraction-review.test.mjs",
     "test:document-download": "node --test tests/document-download.test.mjs",
     "test:document-upload": "node --test tests/document-upload.test.mjs",

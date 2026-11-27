@@ -14,7 +14,7 @@ export function LookupAccess({ compact = false }: { compact?: boolean }) {
   const { user } = usePortalAuth();
   return <div className={compact ? styles.lookupCompact : styles.lookupAccess}>
     <span className={styles.lookupIcon}><SearchOutlined /></span>
-    <div><strong>Không gian tra cứu văn bản</strong><p>{user ? `Xin chào, ${user.full_name}. Tra cứu văn bản sẽ sớm được mở.` : "Đăng nhập bằng tài khoản được cấp để truy cập."}</p></div>
+    <div><strong>Không gian tra cứu văn bản</strong><p>{user ? `Xin chào, ${user.full_name}. Tìm và tải các văn bản đã công bố.` : "Đăng nhập bằng tài khoản được cấp để truy cập."}</p></div>
     <Button type="primary" href="/tra-cuu" icon={user ? <ArrowRightOutlined /> : <LockOutlined />} iconPlacement="end">{user ? "Đến không gian tra cứu" : "Đăng nhập để tra cứu"}</Button>
   </div>;
 }
@@ -30,7 +30,7 @@ export function CategoryGrid() {
       </button>;
     })}
   </div><Drawer open={selected !== null} onClose={() => setSelected(null)} title={selected?.label} size={480} styles={{ wrapper: { maxWidth: "100vw" } }}>
-    {selected && <div className={styles.categoryDetail}><Tag color="blue">Định hướng nội dung</Tag><p>{selected.description}</p><h3>Các chủ đề trong danh mục</h3><ul>{selected.topics.map(topic => <li key={topic}><CheckCircleOutlined />{topic}</li>)}</ul><div className={styles.infoNote}><LockOutlined /><p>Danh mục giúp bạn làm quen với các nhóm nội dung. Chức năng tra cứu văn bản cụ thể sẽ được mở trong thời gian tới và yêu cầu đăng nhập.</p></div><Button type="primary" block href="/tra-cuu">Đến không gian tra cứu <ArrowRightOutlined /></Button><Button block href="/huong-dan" style={{ marginTop: 12 }}>Xem hướng dẫn sử dụng</Button></div>}
+    {selected && <div className={styles.categoryDetail}><Tag color="blue">Định hướng nội dung</Tag><p>{selected.description}</p><h3>Các chủ đề trong danh mục</h3><ul>{selected.topics.map(topic => <li key={topic}><CheckCircleOutlined />{topic}</li>)}</ul><div className={styles.infoNote}><LockOutlined /><p>Đăng nhập để tìm văn bản đã công bố theo từ khóa, loại văn bản, đơn vị ban hành và năm học.</p></div><Button type="primary" block href="/tra-cuu">Đến không gian tra cứu</Button><Button block href="/huong-dan" style={{ marginTop: 12 }}>Xem hướng dẫn sử dụng</Button></div>}
   </Drawer></>;
 }
 

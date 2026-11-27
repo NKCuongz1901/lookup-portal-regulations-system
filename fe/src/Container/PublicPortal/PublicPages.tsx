@@ -6,9 +6,9 @@ import { EnvironmentOutlined, GlobalOutlined, MailOutlined, ArrowRightOutlined }
 import { CategoryGrid, FAQ, LookupAccess, QuickGuide, SupportBanner } from "./PublicHome";
 import styles from "./PublicPortal.module.scss";
 
-export function LookupStatus({ fullName }: { fullName?: string }) {
+export function LookupStatus() {
   return <main id="noi-dung" className={`${styles.container} ${styles.statusPage}`}>
-    {fullName ? <Result status="info" title="Không gian tra cứu đang được chuẩn bị" subTitle={`Xin chào ${fullName}, bạn đã đăng nhập thành công. Chức năng tra cứu văn bản sẽ được mở trong thời gian tới.`} extra={[<Button key="home" type="primary" href="/">Về trang chủ</Button>, <Button key="categories" href="/danh-muc">Khám phá danh mục</Button>]} /> : <Result status="warning" title="Chưa thể kiểm tra phiên đăng nhập" subTitle="Dịch vụ đang gián đoạn. Bạn vẫn có thể xem các trang thông tin công khai và thử lại sau." extra={<Button href="/">Về trang chủ</Button>} />}
+    <Result status="warning" title="Chưa thể kiểm tra phiên đăng nhập" subTitle="Dịch vụ đang gián đoạn. Bạn vẫn có thể xem các trang thông tin công khai và thử lại sau." extra={<Button href="/">Về trang chủ</Button>} />
   </main>;
 }
 
@@ -24,7 +24,7 @@ export function AboutPage() {
     <PageIntro title="Thông tin rõ ràng. Hành trình vững vàng." description="Cổng văn bản và quy định dành cho cộng đồng sinh viên Đại học Kiến trúc Đà Nẵng." />
     <div className={styles.container}>
       <section className={`${styles.section} ${styles.aboutGrid}`}>
-        <div className={styles.prose}><span className={styles.eyebrow}>KẾT NỐI SINH VIÊN VỚI THÔNG TIN</span><h2>Một điểm đến cho những điều bạn cần biết</h2><p>Từ khi bắt đầu học tập đến lúc chuẩn bị tốt nghiệp, mỗi sinh viên đều cần hiểu rõ các quy định và thủ tục liên quan đến mình.</p><p>Cổng văn bản DAU hướng đến việc tập hợp và sắp xếp thông tin theo từng nhóm chủ đề, giúp bạn có một nơi bắt đầu khi cần tìm hiểu về học vụ, công tác sinh viên và các chính sách hỗ trợ.</p><p>Bạn có thể khám phá các trang thông tin công khai ngay hôm nay. Không gian tra cứu văn bản đang được chuẩn bị và sẽ dành cho người dùng đã đăng nhập.</p></div>
+        <div className={styles.prose}><span className={styles.eyebrow}>KẾT NỐI SINH VIÊN VỚI THÔNG TIN</span><h2>Một điểm đến cho những điều bạn cần biết</h2><p>Từ khi bắt đầu học tập đến lúc chuẩn bị tốt nghiệp, mỗi sinh viên đều cần hiểu rõ các quy định và thủ tục liên quan đến mình.</p><p>Cổng văn bản DAU tập hợp và sắp xếp thông tin theo từng nhóm chủ đề, giúp bạn có một nơi bắt đầu khi cần tìm hiểu về học vụ, công tác sinh viên và các chính sách hỗ trợ.</p><p>Bạn có thể tự do khám phá các trang giới thiệu. Đăng nhập để tra cứu thông tin và tải những văn bản đã được công bố.</p></div>
         <div className={styles.aboutImage}><Image src="/images/dau/campus.png" alt="Sinh viên tại Trường Đại học Kiến trúc Đà Nẵng" fill sizes="(max-width: 600px) 92vw, 45vw" /></div>
       </section>
       <section className={styles.section}><div className={styles.sectionHeading}><div><span className={styles.eyebrow}>BẮT ĐẦU TẠI ĐÂY</span><h2>Đồng hành cùng bạn tại DAU</h2></div></div><QuickGuide /></section><SupportBanner />

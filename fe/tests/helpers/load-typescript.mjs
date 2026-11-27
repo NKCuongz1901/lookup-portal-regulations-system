@@ -11,7 +11,7 @@ export function loadModule(path, imports = {}, globals = {}) {
   });
   const exports = {};
   vm.runInNewContext(outputText, {
-    exports, URL, ...globals,
+    exports, URL, URLSearchParams, ...globals,
     require(name) {
       assert.ok(Object.hasOwn(imports, name), `Unexpected dependency: ${name}`);
       return imports[name];

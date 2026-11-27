@@ -1,0 +1,30 @@
+.page { background: #f7f9fc; font-size: 1rem; min-height: 70vh; }
+.intro { padding: 36px 0 40px; background: #edf2f9; border-bottom: 1px solid #dce5f1; nav { display: flex; gap: 12px; font-size: .875rem; color: #546c8c; } h1 { margin: 20px 0 10px; font-size: 2.25rem; font-weight: 650; letter-spacing: -.8px; color: #152e50; } p { margin: 0; color: #526680; } }
+.workspace { padding-block: 32px 60px; }
+.searchPanel { padding: 28px; background: #fff; border: 1px solid #dfe7f1; border-radius: 12px; margin-bottom: 24px; :global(.ant-form-item-label) label { font-size: .875rem; } }
+.searchRow { display: flex; gap: 16px; align-items: end; > :global(.ant-form-item) { flex: 1; } > :global(.ant-btn) { margin-bottom: 24px; } }
+.filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; :global(.ant-form-item) { margin-bottom: 12px; } }
+.filterActions { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #64748b; font-size: .875rem; }
+.results { margin-top: 32px; }
+.resultHeading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; h2 { font-size: 1.5rem; margin: 0; font-weight: 650; } p { color: #64748b; font-size: .875rem; margin: 6px 0 0; } }
+.documentList { display: grid; gap: 14px; }
+.documentCard { display: flex; align-items: center; gap: 24px; padding: 26px; border: 1px solid #e0e7f0; border-radius: 10px; background: #fff; h3 { margin: 10px 0 7px; font-size: 1.125rem; font-weight: 600; line-height: 1.6; } h3 button { text-align: left; background: transparent; padding: 0; border: 0; font-weight: inherit; color: #203e67; cursor: pointer; } h3 button:hover { color: #2265b5; text-decoration: underline; } p { color: #53657e; margin: 0 0 9px; font-size: .875rem; } }
+.documentIcon { display: grid; place-items: center; height: 52px; width: 48px; border-radius: 10px; background: #ecf2fa; color: #426c9f; font-size: 1.5rem; flex-shrink: 0; align-self: flex-start; }
+.documentInfo { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.code { color: #65758d; font-size: .875rem; overflow-wrap: anywhere; }
+.documentMeta { display: flex; flex-wrap: wrap; gap: 8px 24px; color: #65758d; font-size: .8125rem; }
+.tags { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+.empty { padding: 40px 20px; text-align: center; border: 1px solid #e0e7f0; border-radius: 10px; background: #fff; p { font-size: .875rem; color: #64748b; } }
+.pagination { margin-top: 28px; justify-content: center; }
+.detail { font-size: 1rem; h2 { font-size: 1.5rem; line-height: 1.5; margin: 14px 0 8px; color: #193654; overflow-wrap: anywhere; } :global(.ant-descriptions-item-label) { font-size: .875rem; } :global(.ant-descriptions-item-content) { font-size: 1rem; overflow-wrap: anywhere; } }
+.description { white-space: pre-wrap; line-height: 1.85; color: #526680; margin: 22px 0 30px; overflow-wrap: anywhere; }
+.filePanel { display: flex; align-items: center; gap: 15px; background: #f0f5fb; border: 1px solid #dae5f2; padding: 20px; border-radius: 12px; margin: 25px 0; > :global(.anticon) { font-size: 1.75rem; color: #486c9d; } > div { flex: 1; min-width: 0; } h3 { font-size: 1rem; margin: 0 0 8px; } p { font-size: .875rem; margin: 0; overflow-wrap: anywhere; } span { font-size: .8125rem; color: #526680; } }
+.note { color: #64748b; font-size: .875rem; line-height: 1.8; }
+@media (max-width: 900px) { .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .intro { padding-block: 26px; h1 { font-size: 1.8rem; } }
+  .workspace { padding-block: 22px 40px; }.searchPanel { padding: 20px; }.searchRow { display: block; > :global(.ant-btn) { width: 100%; margin-bottom: 20px; } }.filters { grid-template-columns: 1fr; gap: 0; }
+  .filterActions { align-items: flex-start; gap: 6px; flex-direction: column; }.filterActions > :global(.ant-btn) { padding-left: 0; }
+  .resultHeading { align-items: flex-start; h2 { font-size: 1.25rem; } }.documentCard { padding: 20px; flex-wrap: wrap; gap: 16px; }.documentIcon { display: none; }.documentInfo { flex-basis: 100%; }.documentCard > :global(.ant-btn) { width: 100%; }
+  .filePanel { flex-wrap: wrap; > :global(.ant-btn) { width: 100%; } }
+}

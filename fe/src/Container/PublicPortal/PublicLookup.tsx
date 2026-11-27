@@ -1,0 +1,124 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Alert, Button, Descriptions, Drawer, Empty, Form, Input, Pagination, Select, Skeleton, Space, Tag } from "antd";
+import { DownloadOutlined, FileTextOutlined, FilterOutlined, ReloadOutlined, SearchOutlined } from "@ant-design/icons";
+import { getPortalDocument, getPortalDownload, getPortalFilters, listPortalDocuments, PortalApiError } from "@/apis/portalDocumentApis";
+import usePortalResource from "@/hooks/usePortalResource";
+import { downloadFile } from "@/ultis/downloadFile";
+import { formatDate } from "@/ultis/format";
+import type { PortalLookup } from "@/interface/Document/PortalDocument.interface";
+import common from "./PublicPortal.module.scss";
+import styles from "./PublicLookup.module.scss";
+
+const filterKeys = ["search", "document_type_id", "issuing_unit_id", "tag_id", "academic_year"] as const;
+type FilterValues = Partial<Record<typeof filterKeys[number], string | number>>;
+const positiveId = (value: string | null) => value && /^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value)) ? Number(value) : undefined;
+
+function Failure({ error, retry, returnPath }: { error: PortalApiError; retry: () => void; returnPath: string }) {
+  return <Alert role="alert" showIcon type="error" title={error.message} action={error.status === 401
+    ? <Button href={`/dang-nhap?next=${encodeURIComponent(returnPath)}`}>Đăng nhập lại</Button>
+    : <Button onClick={retry}>Thử lại</Button>} />;
+}
+
+function Detail({ id, onClose, returnPath }: { id: number; onClose: () => void; returnPath: string }) {
+  const loader = useCallback((signal: AbortSignal) => getPortalDocument(id, signal), [id]);
+  const { data, loading, error, reload } = usePortalResource(loader);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState<PortalApiError>();
+  const downloadRequest = useRef<AbortController | null>(null);
+  useEffect(() => () => downloadRequest.current?.abort(), []);
+  async function download() {
+    if (downloadRequest.current) return;
+    const controller = new AbortController(); downloadRequest.current = controller;
+    setDownloading(true); setDownloadError(undefined);
+    try {
+      const file = await getPortalDownload(id, controller.signal);
+      if (!controller.signal.aborted) downloadFile(file.data);
+    } catch (cause) {
+      if (!controller.signal.aborted) setDownloadError(cause instanceof PortalApiError ? cause : new PortalApiError(503, "Chưa thể tải file. Vui lòng thử lại."));
+    } finally {
+      downloadRequest.current = null;
+      if (!controller.signal.aborted) setDownloading(false);
+    }
+  }
+  const doc = data?.data;
+  const version = doc?.current_version;
+  return <Drawer title="Chi tiết văn bản" open onClose={onClose} size={760} styles={{ wrapper: { maxWidth: "100vw" } }}>
+    {loading ? <Skeleton active paragraph={{ rows: 10 }} /> : error ? <Failure error={error} retry={reload} returnPath={returnPath} /> : doc && <article className={styles.detail}>
+      <Tag color="blue">{doc.document_type?.name || "Văn bản"}</Tag><h2>{doc.title}</h2><p className={styles.code}>Số / ký hiệu: {doc.code}</p>
+      {doc.description && <p className={styles.description}>{doc.description}</p>}
+      <Descriptions column={1} layout="vertical" items={[
+        { key: "unit", label: "Đơn vị ban hành", children: doc.issuing_unit?.name || "Chưa cập nhật" },
+        { key: "issue", label: "Ngày ban hành", children: formatDate(doc.issue_date) },
+        { key: "from", label: "Có hiệu lực từ", children: formatDate(doc.effective_from) },
+        { key: "until", label: "Có hiệu lực đến", children: formatDate(doc.effective_until) },
+        { key: "year", label: "Năm học", children: doc.academic_year || "Chưa cập nhật" },
+        { key: "subjects", label: "Đối tượng áp dụng", children: doc.applicable_subject_codes.length ? doc.applicable_subject_codes.join(", ") : "Xem nội dung văn bản gốc" },
+        { key: "tags", label: "Tags", children: doc.tags.length ? doc.tags.map(tag => <Tag key={tag.id}>{tag.name}</Tag>) : "Chưa gắn thẻ" },
+      ]} />
+      <section className={styles.filePanel} aria-label="File văn bản hiện hành"><FileTextOutlined /><div><h3>File văn bản · Phiên bản {version?.version_number ?? "—"}</h3>
+        <p>{version?.file.original_name || "Văn bản chưa có file khả dụng."}</p>
+        {version && <span>{version.file.mime_type === "application/pdf" ? "PDF" : "DOCX"} · {(version.file.size_bytes / 1024 / 1024).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} MB</span>}
+      </div><Button type="primary" icon={<DownloadOutlined />} loading={downloading} disabled={!version} onClick={() => void download()}>Tải file</Button></section>
+      {downloadError && <Failure error={downloadError} retry={() => void download()} returnPath={returnPath} />}
+      <p className={styles.note}>Đối chiếu nội dung, ngày hiệu lực và phạm vi áp dụng trong văn bản gốc trước khi thực hiện thủ tục.</p>
+    </article>}
+  </Drawer>;
+}
+
+export default function PublicLookup() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const selectedId = positiveId(searchParams.get("document"));
+  const page = Math.min(positiveId(searchParams.get("page")) ?? 1, 1000000);
+  const filters: FilterValues = {};
+  for (const key of filterKeys) {
+    const value = searchParams.get(key);
+    if (!value) continue;
+    filters[key] = key.endsWith("_id") ? positiveId(value) : value.slice(0, key === "search" ? 200 : 30);
+  }
+  const listParams = new URLSearchParams({ page: String(page), itemsPerPage: "10" });
+  for (const key of filterKeys) if (filters[key]) listParams.set(key, String(filters[key]));
+  const query = listParams.toString();
+  const returnPath = `/tra-cuu${searchParams.size ? `?${searchParams}` : ""}`;
+  const loader = useCallback((signal: AbortSignal) => listPortalDocuments(query, signal), [query]);
+  const { data, loading, error, reload } = usePortalResource(loader);
+  const options = usePortalResource(getPortalFilters);
+  function navigate(values: Record<string, string | number | undefined>) {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(values)) if (value !== undefined && String(value).trim()) params.set(key, String(value).trim());
+    router.push(`/tra-cuu${params.size ? `?${params}` : ""}`, { scroll: false });
+  }
+  const selectOptions = (rows: PortalLookup[] | undefined) => rows?.map(row => ({ value: row.id, label: row.name })) ?? [];
+  return <main id="noi-dung" className={styles.page}>
+    <section className={styles.intro}><div className={common.container}><nav aria-label="Đường dẫn"><Link href="/">Trang chủ</Link><span>/</span><span>Tra cứu văn bản</span></nav><h1>Tra cứu văn bản & quy định</h1><p>Tìm văn bản đã công bố, xem thông tin và tải file hiện hành.</p></div></section>
+    <div className={`${common.container} ${styles.workspace}`}>
+      <Form key={JSON.stringify(filters)} layout="vertical" initialValues={filters} onFinish={values => navigate(values)} className={styles.searchPanel}>
+        <div className={styles.searchRow}><Form.Item name="search" label="Tìm theo tên hoặc số / ký hiệu văn bản"><Input allowClear prefix={<SearchOutlined />} placeholder="Ví dụ: học phí, quy chế đào tạo…" maxLength={200} /></Form.Item><Button type="primary" htmlType="submit" icon={<SearchOutlined />}>Tìm kiếm</Button></div>
+        <div className={styles.filters}>
+          <Form.Item name="document_type_id" label="Loại văn bản"><Select allowClear showSearch={{ optionFilterProp: "label" }} placeholder="Tất cả loại" options={selectOptions(options.data?.data.document_types)} loading={options.loading} /></Form.Item>
+          <Form.Item name="issuing_unit_id" label="Đơn vị ban hành"><Select allowClear showSearch={{ optionFilterProp: "label" }} placeholder="Tất cả đơn vị" options={selectOptions(options.data?.data.issuing_units)} loading={options.loading} /></Form.Item>
+          <Form.Item name="academic_year" label="Năm học"><Select allowClear placeholder="Tất cả năm học" options={options.data?.data.academic_years.map(year => ({ value: year, label: year }))} loading={options.loading} /></Form.Item>
+          <Form.Item name="tag_id" label="Tags"><Select allowClear showSearch={{ optionFilterProp: "label" }} placeholder="Tất cả tags" options={selectOptions(options.data?.data.tags)} loading={options.loading} /></Form.Item>
+        </div><div className={styles.filterActions}><span><FilterOutlined /> Chọn bộ lọc rồi bấm Tìm kiếm</span><Button type="link" onClick={() => navigate({})}>Xóa bộ lọc</Button></div>
+      </Form>
+      {options.error && <Failure error={options.error} retry={options.reload} returnPath={returnPath} />}
+      <section aria-label="Kết quả tra cứu" aria-busy={loading} className={styles.results}>
+        <div className={styles.resultHeading}><div><h2>Kết quả tra cứu</h2><p aria-live="polite">{loading ? "Đang tải văn bản…" : data ? `${data.meta?.total ?? 0} văn bản · Ngày ban hành mới nhất trước` : "Chưa tải được kết quả"}</p></div><Button icon={<ReloadOutlined />} onClick={reload} loading={loading}>Làm mới</Button></div>
+        {loading ? <Skeleton active paragraph={{ rows: 8 }} /> : error ? <Failure error={error} retry={reload} returnPath={returnPath} /> : data?.data.length ? <div className={styles.documentList}>
+          {data.data.map(doc => <article className={styles.documentCard} key={doc.id}>
+            <span className={styles.documentIcon}><FileTextOutlined /></span><div className={styles.documentInfo}><Space wrap><Tag color="blue">{doc.document_type?.name || "Văn bản"}</Tag><span className={styles.code}>{doc.code}</span></Space>
+              <h3><button onClick={() => navigate({ ...filters, page, document: doc.id })}>{doc.title}</button></h3><p>{doc.issuing_unit?.name || "Chưa cập nhật đơn vị ban hành"}</p>
+              <div className={styles.documentMeta}><span>Ban hành: {formatDate(doc.issue_date)}</span>{doc.academic_year && <span>Năm học: {doc.academic_year}</span>}</div>
+              {doc.tags.length > 0 && <div className={styles.tags}>{doc.tags.map(tag => <Tag key={tag.id}>{tag.name}</Tag>)}</div>}
+            </div><Button onClick={() => navigate({ ...filters, page, document: doc.id })} aria-label={`Xem chi tiết ${doc.code}`}>Chi tiết</Button>
+          </article>)}
+        </div> : <div className={styles.empty}><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={page > 1 ? "Trang này không còn kết quả." : "Chưa có văn bản phù hợp."} /><p>Thử từ khóa khác hoặc xóa bộ lọc để xem các văn bản đã công bố.</p><Button onClick={() => navigate({})}>Xem tất cả văn bản</Button></div>}
+        {!loading && data && (data.meta?.total ?? 0) > 0 && <Pagination className={styles.pagination} current={page} total={data.meta?.total} pageSize={10} showSizeChanger={false} onChange={next => navigate({ ...filters, page: next })} />}
+      </section>
+    </div>
+    {selectedId && <Detail key={selectedId} id={selectedId} onClose={() => navigate({ ...filters, page })} returnPath={returnPath} />}
+  </main>;
+}

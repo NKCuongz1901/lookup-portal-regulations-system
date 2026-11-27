@@ -60,18 +60,37 @@ STUDENT/STAFF/ADMIN được chấp nhận. Token ở cookie HttpOnly `dau_porta
 không trả về JavaScript. Session/logout tương ứng ở `/api/public/auth/session`
 và `/api/public/auth/logout`; không thay đổi cookie quản trị `regula_session`.
 
-`/tra-cuu` hiện chỉ kiểm tra đăng nhập và thông báo tính năng đang được chuẩn bị.
-Khách được chuyển đến `/dang-nhap?next=%2Ftra-cuu`; chưa có tìm kiếm hoặc API đọc
-văn bản cho sinh viên. `/login` và các màn hình admin/staff giữ luồng hiện tại.
+`/tra-cuu` yêu cầu đăng nhập, hỗ trợ tìm theo tên/mã văn bản, lọc loại, đơn vị ban
+hành, năm học, tags, phân trang, drawer chi tiết và tải file hiện hành. Bộ lọc và
+văn bản đang mở được lưu trên URL, giữ lại sau khi đăng nhập. Danh mục giới thiệu
+ở các trang public vẫn là nội dung biên tập; bộ lọc tra cứu lấy từ dữ liệu đã xuất bản.
+`/login` và các màn hình admin/staff giữ luồng riêng.
+
+BFF chỉ đọc `/api/portal/documents` chuyển tiếp tới BE `/api/v1/portal/documents`:
+GET danh sách, `/filters`, `/{id}`, `/{id}/download-url`. Mọi request phải có tài
+khoản đang hoạt động với role STUDENT/STAFF/ADMIN. Chỉ trả văn bản `published`
+chưa xóa; không trả storage key, người tạo, lịch sử file hay kết quả extraction.
+Không hỗ trợ query chọn phiên bản cũ. Tìm kiếm hiện theo mã/tên, chưa tìm toàn văn
+PDF hoặc hỏi đáp AI. API quản trị vẫn giữ quyền ADMIN/STAFF.
+
+Trong chi tiết văn bản admin, **Xuất bản** gọi `PATCH /documents/{id}/publish`,
+yêu cầu file hiện hành ở R2; **Ẩn khỏi tra cứu** gọi `/hide`. Bản nháp không tự
+xuất hiện ở cổng sinh viên. Upload file mới vào văn bản đã xuất bản đưa văn bản
+về `draft`, cần kiểm tra và xuất bản lại. Ẩn/lưu trữ/xóa ngăn cấp URL tải mới;
+URL R2 đã cấp còn hiệu lực đến hết TTL cấu hình. Không cần migration mới.
 
 Chạy FE với Node 22.13+: `npm run dev`. Kiểm tra: `npm run test:portal-auth`,
-`npm run typecheck`, `npm run build`. Test portal auth dùng backend giả lập trong
+`npm run test:portal-documents`, `npm run typecheck`, `npm run build`. Test portal auth dùng backend giả lập trong
 test, không cần tài khoản thật và không sửa database.
 
 Kiểm thử giao diện đăng nhập cô lập: sau khi build, chạy
 `node tests/serve-portal-smoke.mjs` rồi mở `http://127.0.0.1:3101`.
 Tài khoản giả lập: `student@example.test` / `portal-test-only`, chỉ hoạt động
 trong server thử nghiệm này. Ctrl-C dừng cả FE và backend giả lập.
+Smoke UI có 12 văn bản giả lập để thử tìm kiếm, phân trang và chi tiết. Tải file
+trong smoke cố ý trả lỗi storage để kiểm tra thông báo; không gọi R2 thật.
+API phân quyền/xuất bản được kiểm thử ở `be/tests/postgres/test_portal_documents.py`
+trên schema PostgreSQL tạm, với thao tác ký URL R2 được giả lập.
 
 ## Đối chiếu trích xuất văn bản
 

@@ -6,10 +6,19 @@ import { fileURLToPath } from 'node:url';
 
 const student = { id: 42, email: 'student@example.test', full_name: 'Sinh viên kiểm thử', student_code: 'TEST42', is_active: true, roles: ['STUDENT'] };
 const token = 'portal-smoke-token-not-a-real-credential';
+const kind = { id: 1, name: 'Quy chế' };
+const unit = { id: 1, name: 'Phòng Đào tạo' };
+const tag = { id: 1, name: 'Sinh viên' };
+const documents = Array.from({ length: 12 }, (_, index) => ({
+  id: index + 1, code: `QC-${String(index + 1).padStart(3, '0')}/DAU`,
+  title: index === 0 ? 'Quy định về học phí và chính sách hỗ trợ sinh viên' : index === 1 ? 'Quy chế đào tạo trình độ đại học' : `Hướng dẫn thủ tục học vụ dành cho sinh viên — mục ${index + 1}`,
+  document_type: kind, issuing_unit: unit, tags: [tag], issue_date: '2026-09-01',
+  effective_from: '2026-09-01', effective_until: null, academic_year: '2026-2027',
+}));
 const backend = http.createServer(async (req, res) => {
-  const reply = (status, data, message = 'OK') => {
+  const reply = (status, data, message = 'OK', meta = null) => {
     res.writeHead(status, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ status_code: status, message, data, meta: null }));
+    res.end(JSON.stringify({ status_code: status, message, data, meta }));
   };
   if (req.url === '/api/v1/auth/login' && req.method === 'POST') {
     let raw = '';
@@ -21,6 +30,28 @@ const backend = http.createServer(async (req, res) => {
   }
   if (req.url === '/api/v1/auth/me' && req.method === 'GET') {
     return req.headers.authorization === `Bearer ${token}` ? reply(200, student) : reply(401, null, 'Unauthorized');
+  }
+  const url = new URL(req.url, 'http://smoke.test');
+  if (url.pathname.startsWith('/api/v1/portal/documents') && req.method === 'GET') {
+    if (req.headers.authorization !== `Bearer ${token}`) return reply(401, null, 'Unauthorized');
+    if (url.pathname.endsWith('/filters')) return reply(200, { document_types: [kind], issuing_units: [unit], tags: [tag], academic_years: ['2026-2027'] });
+    const match = url.pathname.match(/\/documents\/(\d+)(\/download-url)?$/);
+    if (match) {
+      const doc = documents.find(row => row.id === Number(match[1]));
+      if (!doc) return reply(404, null, 'Not found');
+      // Exercises the download error UI without contacting real R2.
+      if (match[2]) return reply(502, null, 'Storage unavailable in isolated UI smoke');
+      return reply(200, { ...doc, description: 'Dữ liệu thử nghiệm giao diện, không phải văn bản do Nhà trường ban hành.', applicable_subject_codes: ['STUDENT'], published_at: '2026-09-01T00:00:00Z',
+        current_version: { id: 20 + doc.id, version_number: 2, file: { original_name: `${doc.code.replace('/', '-')}.pdf`, mime_type: 'application/pdf', size_bytes: 1250000 } } });
+    }
+    if (url.pathname === '/api/v1/portal/documents') {
+      const search = (url.searchParams.get('search') || '').toLocaleLowerCase();
+      const filtered = documents.filter(row => `${row.title} ${row.code}`.toLocaleLowerCase().includes(search) &&
+        ['document_type_id', 'issuing_unit_id', 'tag_id'].every(key => !url.searchParams.has(key) || url.searchParams.get(key) === '1') &&
+        (!url.searchParams.has('academic_year') || url.searchParams.get('academic_year') === row.academic_year));
+      const page = Number(url.searchParams.get('page') || 1), size = Number(url.searchParams.get('itemsPerPage') || 10);
+      return reply(200, filtered.slice((page - 1) * size, page * size), 'OK', { page, itemsPerPage: size, total: filtered.length, totalPages: Math.ceil(filtered.length / size) });
+    }
   }
   reply(404, null, 'Not found');
 });
