@@ -55,6 +55,8 @@ export default function DocumentForm({ document, onClose, onSaved }: {
         form.setFields([{ name: "code", errors: [message] }]);
         form.scrollToField("code", { focus: true });
         setError(message);
+      } else if (isAxiosError(cause) && cause.response?.status === 422 && typeof cause.response?.data?.message === "string") {
+        setError(cause.response.data.message);
       } else {
         setError(isAxiosError(cause) && cause.response?.status === 401
           ? "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại." : requestError(cause));
@@ -105,13 +107,13 @@ export default function DocumentForm({ document, onClose, onSaved }: {
         <Form.Item name="issue_date" label="Ngày ban hành"><DatePicker {...datePickerProps} placeholder="Chọn ngày" /></Form.Item>
         <Form.Item name="academic_year" label="Năm học" rules={[{ max: 30 }]}><Input maxLength={30} placeholder="Ví dụ: 2026-2027" /></Form.Item>
         <Form.Item name="effective_from" label="Có hiệu lực từ"><DatePicker {...datePickerProps} placeholder="Chọn ngày" /></Form.Item>
-        <Form.Item name="effective_until" label="Có hiệu lực đến" dependencies={["effective_from"]} rules={[
+        <Form.Item name="effective_until" label="Có hiệu lực đến (hết ngày)" dependencies={["effective_from"]} rules={[
           ({ getFieldValue }) => ({ validator(_, value: Dayjs | undefined) {
             const start = getFieldValue("effective_from") as Dayjs | undefined;
             return start && value && value.isBefore(start, "day")
               ? Promise.reject(new Error("Ngày kết thúc phải từ ngày bắt đầu trở đi.")) : Promise.resolve();
           } }),
-        ]}><DatePicker {...datePickerProps} placeholder="Không giới hạn" /></Form.Item>
+        ]}><DatePicker {...datePickerProps} placeholder="Chưa ghi nhận ngày kết thúc" /></Form.Item>
       </div>
       <Form.Item name="applicable_subject_codes" label="Đối tượng áp dụng" extra="Chọn hoặc nhập mã đối tượng, nhấn Enter để thêm.">
         <Select mode="tags" tokenSeparators={[","]} placeholder="Chọn đối tượng" getPopupContainer={popupContainer} options={[

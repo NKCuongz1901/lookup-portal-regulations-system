@@ -3,6 +3,14 @@ import { API_ROUTES } from "@/routes";
 import type { DocumentCreatePayload, DocumentDetail, DocumentDownload, DocumentFilters, DocumentItem, DocumentTag, DocumentUpdatePayload, DocumentVersion, DocumentVersionParams, Lookup } from "@/interface/Document/Document.interface";
 import type { ApiResponse } from "@/interface/common/common.interface";
 import { DOCUMENT_UPLOAD_TIMEOUT_MS } from "@/ultis/documentUpload";
+import type { ReplacementPayload } from "@/interface/Document/Validity.interface";
+
+export async function setDocumentReplacement(id: number, payload: ReplacementPayload) {
+  return (await api.put<ApiResponse<DocumentDetail>>(`${API_ROUTES.documents}/${id}/replacement`, payload)).data;
+}
+export async function removeDocumentReplacement(id: number) {
+  return (await api.delete<ApiResponse<DocumentDetail>>(`${API_ROUTES.documents}/${id}/replacement`)).data;
+}
 
 export async function getDocuments(params: DocumentFilters = {}, signal?: AbortSignal) {
   return (await api.get<ApiResponse<DocumentItem[]>>(API_ROUTES.documents, { params, signal })).data;

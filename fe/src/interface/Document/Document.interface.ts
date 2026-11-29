@@ -1,4 +1,5 @@
 import type { ListParams } from "@/interface/common/common.interface";
+import type { DocumentValidity } from "./Validity.interface";
 
 export type PublicationStatus = "draft" | "published" | "hidden" | "archived";
 export interface Lookup {
@@ -23,6 +24,7 @@ export interface DocumentItem {
   effective_until: string | null;
   academic_year: string | null;
   publication_status: PublicationStatus;
+  validity?: DocumentValidity | null;
   created_at: string;
   updated_at: string;
 }

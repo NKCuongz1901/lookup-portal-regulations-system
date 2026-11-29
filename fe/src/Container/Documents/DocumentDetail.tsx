@@ -10,20 +10,23 @@ import DocumentVersions from "./DocumentVersions";
 import DocumentForm from "./DocumentForm";
 import ArchiveDocument from "./ArchiveDocument";
 import PublishDocument from "./PublishDocument";
+import DocumentReplacement from "./DocumentReplacement";
+import { ValidityTag, ValidityNotice } from "@/Components/DocumentValidity/DocumentValidity";
 import type { DocumentDetail as DocumentDetailData } from "@/interface/Document/Document.interface";
 import styles from "@/Components/DataPanel/DataPanel.module.scss";
 
-export default function DocumentDetail({ id, onClose, onChanged }: { id: number; onClose: () => void; onChanged: () => void }) {
+export default function DocumentDetail({ id, onClose, onChanged, onOpenReplacement }: { id: number; onClose: () => void; onChanged: () => void; onOpenReplacement: (id: number) => void }) {
   const { message } = App.useApp();
   const [uploading, setUploading] = useState(false);
   const [archiving, setArchiving] = useState(false);
   const [editing, setEditing] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const [replacing, setReplacing] = useState(false);
   const [updated, setUpdated] = useState<DocumentDetailData | null>(null);
   const loader = useCallback((signal: AbortSignal) => getDocument(id, signal), [id]);
   const { data, loading, error, reload } = useResource(loader);
   const doc = updated ?? (data?.data.id === id ? data.data : undefined);
-  const busy = uploading || archiving || editing || publishing;
+  const busy = uploading || archiving || editing || publishing || replacing;
   return <Drawer title="Chi tiết văn bản" open onClose={() => { if (!busy) onClose(); }} size={640}
     closable={!busy} keyboard={!busy} mask={{ closable: !busy }}
     footer={doc && !loading && !error && <Space wrap>
@@ -37,7 +40,7 @@ export default function DocumentDetail({ id, onClose, onChanged }: { id: number;
       }} />
     </Space>}>
     {loading ? <Skeleton active paragraph={{ rows: 10 }} /> : error ? <Alert type="error" title={error} action={<Button onClick={reload}>Thử lại</Button>} /> : doc && <>
-      <div className={styles.detailHeading}><StatusTag status={doc.publication_status} /><h2>{doc.title}</h2><p>{doc.code}</p></div>
+      <div className={styles.detailHeading}><Space wrap><StatusTag status={doc.publication_status} /><ValidityTag validity={doc.validity} /></Space><h2>{doc.title}</h2><p>{doc.code}</p></div>
       <Tabs key={id} defaultActiveKey="information" destroyOnHidden items={[
         { key: "information", label: "Thông tin", disabled: busy, children: <Descriptions column={1} layout="vertical" items={[
         { key: "description", label: "Mô tả", children: doc.description || "Chưa có mô tả" },
@@ -52,7 +55,13 @@ export default function DocumentDetail({ id, onClose, onChanged }: { id: number;
         { key: "created", label: "Ngày tạo", children: formatDate(doc.created_at) },
         { key: "updated", label: "Cập nhật lần cuối", children: formatDate(doc.updated_at) },
         ]} /> },
-        { key: "versions", label: "Phiên bản", disabled: archiving || editing || publishing, children: <DocumentVersions key={id} documentId={id} onUploadingChange={setUploading} onUploaded={() => { setUpdated(null); reload(); onChanged(); }} /> },
+        { key: "validity", label: "Hiệu lực & thay thế", disabled: uploading || archiving || editing || publishing, children: <>
+          <ValidityNotice validity={doc.validity} effectiveFrom={doc.effective_from} effectiveUntil={doc.effective_until} onOpenReplacement={target => { if (!busy) onOpenReplacement(target); }} />
+          <Button icon={<EditOutlined />} disabled={busy} onClick={() => setEditing(true)}>Chỉnh ngày hiệu lực</Button>
+          <DocumentReplacement key={`${doc.id}-${doc.validity?.replacement?.document?.id}-${doc.validity?.replacement?.effective_on}-${!!doc.validity?.replacement}`}
+            document={doc} onPendingChange={setReplacing} onChanged={document => { setUpdated(document); onChanged(); }} />
+        </> },
+        { key: "versions", label: "Phiên bản", disabled: archiving || editing || publishing || replacing, children: <DocumentVersions key={id} documentId={id} onUploadingChange={setUploading} onUploaded={() => { setUpdated(null); reload(); onChanged(); }} /> },
       ]} />
     </>}
     {editing && doc && <DocumentForm key={doc.id} document={doc} onClose={() => setEditing(false)} onSaved={(document) => {
