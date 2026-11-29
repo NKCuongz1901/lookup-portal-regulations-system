@@ -76,6 +76,18 @@ Không hỗ trợ query chọn phiên bản cũ. Tìm kiếm theo mã/tên và n
 snippet khớp. Chưa tìm toàn văn raw PDF ngoài segment, chưa hỏi đáp AI. API quản
 trị vẫn giữ quyền ADMIN/STAFF.
 
+Trong **Tra cứu → Chi tiết**, tab **Xem PDF** mở file hiện hành ngay trong drawer,
+có chuyển trang, nhập số trang, zoom và vừa khung. Tab **Thông tin văn bản** giữ
+metadata; nút **Tải file** luôn có sẵn. DOCX chỉ hỗ trợ tải xuống. Viewer dùng
+chung React-PDF với màn hình review admin, được tải phía client.
+
+GET `/api/portal/documents/{id}/versions/{versionId}/pdf` dùng riêng cookie portal,
+xin URL qua BE `/portal/documents/{id}/download-url` rồi stream PDF từ R2 với
+`private, no-store`. `versionId` chỉ kiểm tra phiên bản đang xem còn hiện hành;
+không cho chọn lịch sử. Nếu văn bản thay đổi, FE yêu cầu tải lại thông tin. Route
+kiểm tra quyền/công bố mỗi lần tải, giới hạn 20 MB, không chuyển JWT sang R2 và
+không theo redirect. Không cần API BE, migration hoặc package mới.
+
 Trong chi tiết văn bản admin, **Xuất bản** gọi `PATCH /documents/{id}/publish`,
 yêu cầu file hiện hành ở R2; **Ẩn khỏi tra cứu** gọi `/hide`. Bản nháp không tự
 xuất hiện ở cổng sinh viên. Upload file mới vào văn bản đã xuất bản đưa văn bản
@@ -90,8 +102,10 @@ Kiểm thử giao diện đăng nhập cô lập: sau khi build, chạy
 `node tests/serve-portal-smoke.mjs` rồi mở `http://127.0.0.1:3101`.
 Tài khoản giả lập: `student@example.test` / `portal-test-only`, chỉ hoạt động
 trong server thử nghiệm này. Ctrl-C dừng cả FE và backend giả lập.
-Smoke UI có 12 văn bản giả lập để thử tìm kiếm, phân trang và chi tiết. Tải file
-trong smoke cố ý trả lỗi storage để kiểm tra thông báo; không gọi R2 thật.
+Smoke UI có 12 văn bản giả lập để thử tìm kiếm, phân trang và chi tiết. Văn bản 1
+mở PDF tổng hợp 2 trang; văn bản 2 là DOCX; văn bản 3 trả lỗi storage để kiểm tra
+thông báo/thử lại. Proxy PDF dùng mock R2 trong process thử nghiệm; không gọi
+R2 thật. URL tải trực tiếp trong smoke là giả, không dùng để kiểm tra download.
 API phân quyền/xuất bản được kiểm thử ở `be/tests/postgres/test_portal_documents.py`
 trên schema PostgreSQL tạm, với thao tác ký URL R2 được giả lập.
 

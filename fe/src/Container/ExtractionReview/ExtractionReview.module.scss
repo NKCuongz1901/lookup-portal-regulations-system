@@ -9,9 +9,6 @@
 .columns { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 18px; }
 .panel { border: 1px solid #e1e7ef; border-radius: 16px; background: #fff; overflow: hidden; padding: 22px; min-width: 0; > h2 { font-size: 20px; margin: 0 0 24px; } > :global(.ant-alert) { margin: 14px 0; } }
 .panelHeading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 20px; h2 { font-size: 20px; letter-spacing: -.4px; margin: 0; } }
-.pdfToolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px; border: 1px solid #e7ebf2; border-radius: 8px 8px 0 0; font-size: 12px; color: #69778a; }
-.pdfViewport { background: #eef1f5; border: 1px solid #e7ebf2; border-top: 0; min-height: 280px; max-height: 65vh; overflow: auto; padding: 12px 0; :global(.react-pdf__Document) { width: max-content; min-width: 100%; } :global(.react-pdf__Page) { margin: 0 auto; width: max-content; box-shadow: 0 2px 8px #172c4612; } }
-.pdfLoading { min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: #7a8697; font-size: 13px; width: 100%; }
 .source { margin-top: 22px; border-top: 1px solid #edf0f4; padding-top: 20px; blockquote { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.9; font-size: 14px; background: #fafbfd; padding: 16px; border-radius: 8px; margin: 12px 0; max-height: 300px; overflow: auto; } mark { background: #fff0aa; color: #483b0c; border-radius: 2px; padding: 2px 0; } }
 .sourceHeading { display: flex; justify-content: space-between; align-items: center; gap: 8px; h3 { font-size: 14px; margin: 0; } }
 .sourceMeta, .hint { font-size: 12px; color: #7a8697; line-height: 1.7; }
@@ -26,5 +23,5 @@
 .reviewActions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border-top: 1px solid #edf0f4; padding-top: 20px; margin-bottom: 14px; > button { border-radius: 24px; } .approve:not(:disabled) { background: #098a48; &:hover { background: #10753f !important; } } .reject { grid-column: 1 / -1; } }
 .history { ol { list-style: none; margin: 0; padding: 0; } li { padding: 12px 0; border-bottom: 1px solid #edf0f4; font-size: 12px; overflow-wrap: anywhere; } time { display: block; color: #8993a2; margin: 8px 0; } p { white-space: pre-wrap; line-height: 1.7; } }
 .reviewChange { background: #f8fafc; border-radius: 6px; padding: 10px; del { color: #8a96a7; white-space: pre-wrap; } p { color: #13754b; margin: 6px 0 0; } }
-@media (max-width: 1150px) { .columns { grid-template-columns: 1fr; } .pdfViewport { max-height: 65vh; } }
+@media (max-width: 1150px) { .columns { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .heading { align-items: flex-start; flex-direction: column; } .panel { padding: 16px; } .runToolbar { padding: 14px; } .filters { grid-template-columns: 1fr; } .runSelect { max-width: 100%; } }

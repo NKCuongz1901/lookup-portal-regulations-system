@@ -15,3 +15,12 @@ export const listPortalDocuments = (query: string, signal: AbortSignal) => read<
 export const getPortalDocument = (id: number, signal: AbortSignal) => read<PortalDocumentDetail>(`/${id}`, signal);
 export const getPortalFilters = (signal: AbortSignal) => read<PortalFilterOptions>("/filters", signal);
 export const getPortalDownload = (id: number, signal?: AbortSignal) => read<DocumentDownload>(`/${id}/download-url`, signal);
+
+export async function getPortalPdf(id: number, versionId: number, signal: AbortSignal): Promise<Blob> {
+  const response = await fetch(`/api/portal/documents/${id}/versions/${versionId}/pdf`, { cache: "no-store", signal });
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null);
+    throw new PortalApiError(response.status, payload?.message || "Không thể tải PDF. Vui lòng thử lại.");
+  }
+  return response.blob();
+}

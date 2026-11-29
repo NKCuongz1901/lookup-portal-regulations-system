@@ -1,3 +1,4 @@
+import type { DocumentValidity } from "./Validity.interface";
 export interface PortalLookup { id: number; name: string }
 export interface PortalMatchSnippet {
   page_number: number | null;
@@ -10,6 +11,7 @@ export interface PortalDocument {
   issue_date: string | null; effective_from: string | null; effective_until: string | null;
   academic_year: string | null;
   match_snippets?: PortalMatchSnippet[];
+  validity?: DocumentValidity | null;
 }
 export interface PortalDocumentDetail extends PortalDocument {
   description: string | null; applicable_subject_codes: string[]; published_at: string | null;

@@ -1,17 +1,20 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Alert, Button, Descriptions, Drawer, Empty, Form, Input, Pagination, Select, Skeleton, Space, Tag } from "antd";
+import { Alert, Button, Descriptions, Drawer, Empty, Form, Input, Pagination, Select, Skeleton, Space, Spin, Tabs, Tag } from "antd";
 import { DownloadOutlined, FileTextOutlined, FilterOutlined, ReloadOutlined, SearchOutlined } from "@ant-design/icons";
-import { getPortalDocument, getPortalDownload, getPortalFilters, listPortalDocuments, PortalApiError } from "@/apis/portalDocumentApis";
+import { getPortalDocument, getPortalDownload, getPortalFilters, getPortalPdf, listPortalDocuments, PortalApiError } from "@/apis/portalDocumentApis";
 import usePortalResource from "@/hooks/usePortalResource";
 import { downloadFile } from "@/ultis/downloadFile";
 import { formatDate } from "@/ultis/format";
+import { ValidityTag, ValidityNotice } from "@/Components/DocumentValidity/DocumentValidity";
 import type { PortalLookup } from "@/interface/Document/PortalDocument.interface";
 import common from "./PublicPortal.module.scss";
 import styles from "./PublicLookup.module.scss";
 
+const PdfReader = dynamic(() => import("@/Components/PdfReader/PdfReader"), { ssr: false, loading: () => <Skeleton active paragraph={{ rows: 8 }} /> });
 const filterKeys = ["search", "document_type_id", "issuing_unit_id", "tag_id", "academic_year"] as const;
 type FilterValues = Partial<Record<typeof filterKeys[number], string | number>>;
 const positiveId = (value: string | null) => value && /^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value)) ? Number(value) : undefined;
@@ -22,7 +25,17 @@ function Failure({ error, retry, returnPath }: { error: PortalApiError; retry: (
     : <Button onClick={retry}>Thử lại</Button>} />;
 }
 
-function Detail({ id, onClose, returnPath }: { id: number; onClose: () => void; returnPath: string }) {
+function PdfPreview({ id, versionId, returnPath, reloadDetail }: { id: number; versionId: number; returnPath: string; reloadDetail: () => void }) {
+  const loader = useCallback((signal: AbortSignal) => getPortalPdf(id, versionId, signal), [id, versionId]);
+  const { data, loading, error, reload } = usePortalResource(loader);
+  if (loading) return <div className={styles.previewLoading} role="status"><Spin /><span>Đang tải PDF…</span></div>;
+  if (error) return [404, 409, 415].includes(error.status)
+    ? <Alert role="alert" showIcon type="warning" title={error.message} action={<Button onClick={reloadDetail}>Cập nhật văn bản</Button>} />
+    : <Failure error={error} retry={reload} returnPath={returnPath} />;
+  return data && <PdfReader file={data} onRetry={reload} />;
+}
+
+function Detail({ id, onClose, returnPath, onOpenReplacement }: { id: number; onClose: () => void; returnPath: string; onOpenReplacement: (id: number) => void }) {
   const loader = useCallback((signal: AbortSignal) => getPortalDocument(id, signal), [id]);
   const { data, loading, error, reload } = usePortalResource(loader);
   const [downloading, setDownloading] = useState(false);
@@ -45,11 +58,23 @@ function Detail({ id, onClose, returnPath }: { id: number; onClose: () => void; 
   }
   const doc = data?.data;
   const version = doc?.current_version;
-  return <Drawer title="Chi tiết văn bản" open onClose={onClose} size={760} styles={{ wrapper: { maxWidth: "100vw" } }}>
+  const isPdf = version?.file.mime_type === "application/pdf";
+  return <Drawer title="Chi tiết văn bản" open onClose={onClose} size={1040} styles={{ wrapper: { maxWidth: "100vw" } }}>
     {loading ? <Skeleton active paragraph={{ rows: 10 }} /> : error ? <Failure error={error} retry={reload} returnPath={returnPath} /> : doc && <article className={styles.detail}>
-      <Tag color="blue">{doc.document_type?.name || "Văn bản"}</Tag><h2>{doc.title}</h2><p className={styles.code}>Số / ký hiệu: {doc.code}</p>
-      {doc.description && <p className={styles.description}>{doc.description}</p>}
-      <Descriptions column={1} layout="vertical" items={[
+      <Space wrap><Tag color="blue">{doc.document_type?.name || "Văn bản"}</Tag><ValidityTag validity={doc.validity} /></Space><h2>{doc.title}</h2><p className={styles.code}>Số / ký hiệu: {doc.code}</p>
+      <ValidityNotice validity={doc.validity} effectiveFrom={doc.effective_from} effectiveUntil={doc.effective_until} onOpenReplacement={onOpenReplacement} />
+      <section className={styles.filePanel} aria-label="File văn bản hiện hành"><FileTextOutlined /><div><h3>File văn bản · Phiên bản {version?.version_number ?? "—"}</h3>
+        <p>{version?.file.original_name || "Văn bản chưa có file khả dụng."}</p>
+        {version && <span>{isPdf ? "PDF" : "DOCX"} · {(version.file.size_bytes / 1024 / 1024).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} MB</span>}
+      </div><Button type="primary" icon={<DownloadOutlined />} loading={downloading} disabled={!version} onClick={() => void download()}>Tải file</Button></section>
+      {downloadError && <Failure error={downloadError} retry={() => void download()} returnPath={returnPath} />}
+      <Tabs key={version?.id ?? "no-file"} defaultActiveKey={isPdf ? "pdf" : "info"} destroyOnHidden items={[
+        { key: "pdf", label: "Xem PDF", children: isPdf && version
+          ? <PdfPreview id={id} versionId={version.id} returnPath={returnPath} reloadDetail={reload} />
+          : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={version ? "File này chưa hỗ trợ xem trực tiếp. Chọn Tải file để đọc trên thiết bị của bạn." : "Văn bản chưa có file để xem."} /> },
+        { key: "info", label: "Thông tin văn bản", children: <>
+          {doc.description && <p className={styles.description}>{doc.description}</p>}
+          <Descriptions column={{ xs: 1, sm: 2 }} layout="vertical" items={[
         { key: "unit", label: "Đơn vị ban hành", children: doc.issuing_unit?.name || "Chưa cập nhật" },
         { key: "issue", label: "Ngày ban hành", children: formatDate(doc.issue_date) },
         { key: "from", label: "Có hiệu lực từ", children: formatDate(doc.effective_from) },
@@ -57,12 +82,9 @@ function Detail({ id, onClose, returnPath }: { id: number; onClose: () => void; 
         { key: "year", label: "Năm học", children: doc.academic_year || "Chưa cập nhật" },
         { key: "subjects", label: "Đối tượng áp dụng", children: doc.applicable_subject_codes.length ? doc.applicable_subject_codes.join(", ") : "Xem nội dung văn bản gốc" },
         { key: "tags", label: "Tags", children: doc.tags.length ? doc.tags.map(tag => <Tag key={tag.id}>{tag.name}</Tag>) : "Chưa gắn thẻ" },
+          ]} />
+        </> },
       ]} />
-      <section className={styles.filePanel} aria-label="File văn bản hiện hành"><FileTextOutlined /><div><h3>File văn bản · Phiên bản {version?.version_number ?? "—"}</h3>
-        <p>{version?.file.original_name || "Văn bản chưa có file khả dụng."}</p>
-        {version && <span>{version.file.mime_type === "application/pdf" ? "PDF" : "DOCX"} · {(version.file.size_bytes / 1024 / 1024).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} MB</span>}
-      </div><Button type="primary" icon={<DownloadOutlined />} loading={downloading} disabled={!version} onClick={() => void download()}>Tải file</Button></section>
-      {downloadError && <Failure error={downloadError} retry={() => void download()} returnPath={returnPath} />}
       <p className={styles.note}>Đối chiếu nội dung, ngày hiệu lực và phạm vi áp dụng trong văn bản gốc trước khi thực hiện thủ tục.</p>
     </article>}
   </Drawer>;
@@ -109,7 +131,7 @@ export default function PublicLookup() {
         <div className={styles.resultHeading}><div><h2>Kết quả tra cứu</h2><p aria-live="polite">{loading ? "Đang tải văn bản…" : data ? `${data.meta?.total ?? 0} văn bản · Ngày ban hành mới nhất trước` : "Chưa tải được kết quả"}</p></div><Button icon={<ReloadOutlined />} onClick={reload} loading={loading}>Làm mới</Button></div>
         {loading ? <Skeleton active paragraph={{ rows: 8 }} /> : error ? <Failure error={error} retry={reload} returnPath={returnPath} /> : data?.data.length ? <div className={styles.documentList}>
           {data.data.map(doc => <article className={styles.documentCard} key={doc.id}>
-            <span className={styles.documentIcon}><FileTextOutlined /></span><div className={styles.documentInfo}><Space wrap><Tag color="blue">{doc.document_type?.name || "Văn bản"}</Tag><span className={styles.code}>{doc.code}</span></Space>
+            <span className={styles.documentIcon}><FileTextOutlined /></span><div className={styles.documentInfo}><Space wrap><Tag color="blue">{doc.document_type?.name || "Văn bản"}</Tag><span className={styles.code}>{doc.code}</span><ValidityTag validity={doc.validity} /></Space>
               <h3><button onClick={() => navigate({ ...filters, page, document: doc.id })}>{doc.title}</button></h3><p>{doc.issuing_unit?.name || "Chưa cập nhật đơn vị ban hành"}</p>
               <div className={styles.documentMeta}><span>Ban hành: {formatDate(doc.issue_date)}</span>{doc.academic_year && <span>Năm học: {doc.academic_year}</span>}</div>
               {doc.tags.length > 0 && <div className={styles.tags}>{doc.tags.map(tag => <Tag key={tag.id}>{tag.name}</Tag>)}</div>}
@@ -125,6 +147,6 @@ export default function PublicLookup() {
         {!loading && data && (data.meta?.total ?? 0) > 0 && <Pagination className={styles.pagination} current={page} total={data.meta?.total} pageSize={10} showSizeChanger={false} onChange={next => navigate({ ...filters, page: next })} />}
       </section>
     </div>
-    {selectedId && <Detail key={selectedId} id={selectedId} onClose={() => navigate({ ...filters, page })} returnPath={returnPath} />}
+    {selectedId && <Detail key={selectedId} id={selectedId} onOpenReplacement={id => navigate({ ...filters, page, document: id })} onClose={() => navigate({ ...filters, page })} returnPath={returnPath} />}
   </main>;
 }

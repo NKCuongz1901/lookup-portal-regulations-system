@@ -1,0 +1,9 @@
+.reader { min-width: 0; font-size: 1rem; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 12px; background: #f8fafc; border: 1px solid #dfe7f1; border-radius: 10px 10px 0 0; color: #526680; font-size: .875rem; }
+.viewport { background: #e9eef5; border: 1px solid #dfe7f1; border-top: 0; border-radius: 0 0 10px 10px; min-height: 300px; max-height: 65vh; overflow: auto; padding: 12px 0; overscroll-behavior: contain;
+  :global(.react-pdf__Document) { min-width: 100%; }
+  :global(.react-pdf__Page) { margin: 0 auto; width: max-content; box-shadow: 0 2px 8px #172c4612; }
+  :global(.ant-alert) { margin: 12px; }
+}
+.loading { min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: #526680; font-size: 1rem; }
+@media (max-width: 600px) { .toolbar { justify-content: center; } }

@@ -3,6 +3,7 @@
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { portalPdfFixture } from './helpers/portal-pdf-fixture.mjs';
 
 const student = { id: 42, email: 'student@example.test', full_name: 'Sinh viên kiểm thử', student_code: 'TEST42', is_active: true, roles: ['STUDENT'] };
 const token = 'portal-smoke-token-not-a-real-credential';
@@ -39,10 +40,14 @@ const backend = http.createServer(async (req, res) => {
     if (match) {
       const doc = documents.find(row => row.id === Number(match[1]));
       if (!doc) return reply(404, null, 'Not found');
-      // Exercises the download error UI without contacting real R2.
-      if (match[2]) return reply(502, null, 'Storage unavailable in isolated UI smoke');
+      const file = { original_name: `document-${doc.id}.${doc.id === 2 ? 'docx' : 'pdf'}`, mime_type: doc.id === 2 ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/pdf', size_bytes: portalPdfFixture.length };
+      if (match[2]) {
+        // Document 3 exercises the error/retry UI; others use a synthetic PDF.
+        if (doc.id === 3) return reply(502, null, 'Storage unavailable in isolated UI smoke');
+        return reply(200, { document_id: doc.id, version_id: 20 + doc.id, file_name: file.original_name, mime_type: file.mime_type, size_bytes: file.size_bytes, url: 'https://portal-smoke.r2.cloudflarestorage.com/student.pdf', expires_in: 60 });
+      }
       return reply(200, { ...doc, description: 'Dữ liệu thử nghiệm giao diện, không phải văn bản do Nhà trường ban hành.', applicable_subject_codes: ['STUDENT'], published_at: '2026-09-01T00:00:00Z',
-        current_version: { id: 20 + doc.id, version_number: 2, file: { original_name: `${doc.code.replace('/', '-')}.pdf`, mime_type: 'application/pdf', size_bytes: 1250000 } } });
+        current_version: { id: 20 + doc.id, version_number: 2, file } });
     }
     if (url.pathname === '/api/v1/portal/documents') {
       const search = (url.searchParams.get('search') || '').toLocaleLowerCase();
@@ -57,9 +62,9 @@ const backend = http.createServer(async (req, res) => {
 });
 backend.listen(0, '127.0.0.1', () => {
   const apiPort = backend.address().port;
-  const frontend = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', process.env.PORTAL_SMOKE_PORT || '3101'], {
+  const frontend = spawn(process.execPath, ['--import', fileURLToPath(new URL('./helpers/mock-portal-r2.mjs', import.meta.url)), 'node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', process.env.PORTAL_SMOKE_PORT || '3101'], {
     cwd: fileURLToPath(new URL('..', import.meta.url)),
-    env: { ...process.env, BACKEND_API_URL: `http://127.0.0.1:${apiPort}/api/v1` }, stdio: 'inherit',
+    env: { ...process.env, PORTAL_PDF_SMOKE: '1', BACKEND_API_URL: `http://127.0.0.1:${apiPort}/api/v1` }, stdio: 'inherit',
   });
   console.log('Portal smoke only: student@example.test / portal-test-only');
   const stop = () => { frontend.kill('SIGTERM'); backend.close(); };
