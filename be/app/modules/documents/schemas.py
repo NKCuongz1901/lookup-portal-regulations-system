@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_vali
 from app.core.schemas import PaginationQuery, PartialUpdate, RequestSchema
 from app.modules.document_metadata.schemas import DocumentTypeResponse, IssuingUnitResponse, TagResponse
 from app.modules.documents.enums import DocumentParseStatus, DocumentPublicationStatus
+from app.modules.documents.validity import ValidityResponse
 
 
 DocumentCode = Annotated[str, StringConstraints(min_length=1, max_length=100)]
@@ -107,6 +108,12 @@ class DocumentListItem(BaseModel):
     publication_status: DocumentPublicationStatus
     created_at: datetime
     updated_at: datetime
+    validity: ValidityResponse | None = None
+
+
+class ReplacementUpdate(RequestSchema):
+    target_document_id: RecordId
+    effective_on: date
 
 
 class DocumentDetail(DocumentListItem):

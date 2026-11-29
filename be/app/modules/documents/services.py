@@ -14,6 +14,7 @@ from app.core.persistence import commit_or_rollback
 from app.core.storage import build_storage_key, delete_object, generate_download_url, upload_bytes
 from app.modules.document_metadata.models import DocumentType, IssuingUnit, Tag
 from app.modules.documents import repository
+from app.modules.documents.replacement_service import lock_replacement_graph, validate_date_edit
 from app.modules.documents.enums import DocumentParseStatus, DocumentPublicationStatus
 from app.modules.documents.models import Document, DocumentVersion
 from app.modules.documents.schemas import (
@@ -125,6 +126,8 @@ def update_document(
     db: Session, document_id: int, payload: DocumentUpdate, actor_id: int,
 ) -> Document:
     with commit_or_rollback(db):
+        if {"effective_from", "effective_until"} & payload.model_fields_set:
+            lock_replacement_graph(db)
         # Serialize edits and archive operations for the same document.
         document = get_document(db, document_id, for_update=True)
         values = payload.model_dump(exclude_unset=True)
@@ -135,6 +138,8 @@ def update_document(
         end = values.get("effective_until", document.effective_until)
         if start is not None and end is not None and end < start:
             raise HTTPException(422, "effective_until must be on or after effective_from")
+        if {"effective_from", "effective_until"} & payload.model_fields_set:
+            validate_date_edit(db, document_id, start, end)
         tag_ids = values.pop("tag_ids", None)
         for name, value in values.items():
             setattr(document, name, value)

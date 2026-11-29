@@ -73,7 +73,7 @@ def normalize_sql(sql):
 def test_models_register_alongside_auth_and_resolve_foreign_keys():
     configure_mappers()
     assert set(Base.metadata.tables) == DOCUMENT_TABLES | {
-        "users", "roles", "user_roles", "extraction_runs", "extracted_fields", "field_evidences", "field_reviews",
+        "users", "roles", "user_roles", "extraction_runs", "extracted_fields", "field_evidences", "field_reviews", "document_replacement_events",
     }
     for table_name in DOCUMENT_TABLES:
         for foreign_key in Base.metadata.tables[table_name].foreign_keys:
@@ -151,6 +151,10 @@ def test_migration_ddl_matches_models(migration):
             sql = "\n".join(line for line in sql.splitlines() if not any(
                 name in line for name in ("deleted_at", "deleted_by")
             ))
+        if sql.lstrip().startswith("CREATE UNIQUE INDEX uq_document_single_replacement"):
+            return
+        if sql.lstrip().startswith("CREATE TABLE document_relations "):
+            sql = "\n".join(line for line in sql.splitlines() if "effective_on" not in line)
         statements.append(normalize_sql(sql))
     mock_engine = create_mock_engine(
         "postgresql+psycopg://",

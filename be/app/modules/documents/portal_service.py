@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.modules.document_metadata.models import DocumentType, IssuingUnit, Tag
 from app.modules.documents import repository, services
+from app.modules.documents.validity import serialize_documents
 from app.modules.documents.enums import DocumentPublicationStatus
 from app.modules.documents.models import Document, DocumentSegment, DocumentTag, DocumentVersion
 from app.modules.documents.portal_schemas import (
@@ -119,7 +120,7 @@ def list_documents(db: Session, filters: PortalDocumentFilter) -> tuple[list[Por
         Document.issue_date.desc().nullslast(), Document.id.desc(),
     ).offset((filters.page - 1) * filters.itemsPerPage).limit(filters.itemsPerPage)
     documents = list(db.scalars(query))
-    items = [PortalDocumentItem.model_validate(document) for document in documents]
+    items = serialize_documents(db, documents, PortalDocumentItem, portal=True)
     if term:
         snippets = _match_snippets(db, [item.id for item in items], term)
         for item in items:
@@ -129,7 +130,7 @@ def list_documents(db: Session, filters: PortalDocumentFilter) -> tuple[list[Por
 
 def detail(db: Session, document_id: int):
     document = visible_document(db, document_id)
-    result = PortalDocumentDetail.model_validate(document)
+    result = serialize_documents(db, [document], PortalDocumentDetail, portal=True)[0]
     version = repository.get_download_version(db, document_id, None)
     result.current_version = PortalVersion.model_validate(version) if version else None
     return result

@@ -4,6 +4,7 @@ from app.modules.auth.models import UserRole
 from app.modules.documents.registry import (
     Document,
     DocumentRelation,
+    DocumentReplacementEvent,
     DocumentSegment,
     DocumentTag,
     DocumentType,
@@ -27,6 +28,7 @@ __all__ = [
     "Document",
     "DocumentVersion",
     "DocumentRelation",
+    "DocumentReplacementEvent",
     "DocumentTag",
     "DocumentSegment",
     "ExtractionRun",

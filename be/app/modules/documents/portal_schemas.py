@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.schemas import PaginationQuery, RequestSchema
 from app.modules.documents.schemas import AcademicYear, RecordId
+from app.modules.documents.validity import ValidityResponse
 
 
 class PortalDocumentFilter(PaginationQuery):
@@ -40,6 +41,7 @@ class PortalDocumentItem(BaseModel):
     effective_until: date | None
     academic_year: str | None
     match_snippets: list[PortalMatchSnippet] = Field(default_factory=list)
+    validity: ValidityResponse | None = None
 
 
 class PortalFile(BaseModel):

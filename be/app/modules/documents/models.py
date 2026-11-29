@@ -208,6 +208,8 @@ class DocumentRelation(Base):
         ),
         Index("ix_document_relations_target_type", "target_document_id", "relation_type"),
         Index("ix_document_relations_created_by", "created_by"),
+        Index("uq_document_single_replacement", "source_document_id", unique=True,
+              postgresql_where=text("relation_type = 'replaced_by'")),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
@@ -217,6 +219,7 @@ class DocumentRelation(Base):
     target_document_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("documents.id", ondelete="CASCADE"), nullable=False
     )
+    effective_on: Mapped[date | None] = mapped_column(Date)
     relation_type: Mapped[DocumentRelationType] = mapped_column(
         SAEnum(
             DocumentRelationType,
@@ -239,6 +242,22 @@ class DocumentRelation(Base):
     target_document: Mapped[Document] = relationship(
         "Document", back_populates="incoming_relations", foreign_keys=[target_document_id]
     )
+
+
+class DocumentReplacementEvent(Base):
+    __tablename__ = "document_replacement_events"
+    __table_args__ = (
+        CheckConstraint("action IN ('set', 'remove')", name="ck_replacement_events_action"),
+        Index("ix_replacement_events_document", "document_id", "created_at"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    document_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("documents.id", ondelete="CASCADE"), nullable=False)
+    actor_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("users.id", ondelete="SET NULL"))
+    action: Mapped[str] = mapped_column(String(10), nullable=False)
+    previous_value: Mapped[dict | None] = mapped_column(JSONB)
+    new_value: Mapped[dict | None] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
 
 
 class DocumentTag(Base):

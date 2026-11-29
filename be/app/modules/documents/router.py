@@ -6,9 +6,11 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.responses import ApiResponse, paginate, success
 from app.modules.auth.dependencies import require_roles
-from app.modules.documents import services
+from app.modules.documents import services, replacement_service
+from app.modules.documents.validity import serialize_documents
 from app.modules.documents.schemas import (
     DocumentCreate,
+    ReplacementUpdate,
     DocumentDetail,
     DocumentDownloadQuery,
     DocumentDownloadResponse,
@@ -31,28 +33,28 @@ DocumentId = Annotated[int, Path(gt=0, le=9223372036854775807)]
 def list_documents(filters: Annotated[DocumentFilter, Query()], db: DB, actor: Editor):
     documents, total = services.list_documents(db, filters)
     return success(
-        data=[DocumentListItem.model_validate(document) for document in documents],
+        data=serialize_documents(db, documents, DocumentListItem),
         meta=paginate(filters.page, filters.itemsPerPage, total),
     )
 
 
 @router.get("/{document_id}", response_model=ApiResponse[DocumentDetail])
 def get_document(document_id: DocumentId, db: DB, actor: Editor):
-    return success(data=DocumentDetail.model_validate(services.get_document(db, document_id)))
+    return success(data=serialize_documents(db, [services.get_document(db, document_id)], DocumentDetail)[0])
 
 
 @router.post("", response_model=ApiResponse[DocumentDetail], status_code=201)
 def create_document(payload: DocumentCreate, db: DB, actor: Editor):
     document = services.create_document(db, payload, actor.id)
     return success(
-        data=DocumentDetail.model_validate(document), message="Document created", status_code=201,
+        data=serialize_documents(db, [document], DocumentDetail)[0], message="Document created", status_code=201,
     )
 
 
 @router.patch("/{document_id}", response_model=ApiResponse[DocumentDetail])
 def update_document(document_id: DocumentId, payload: DocumentUpdate, db: DB, actor: Editor):
     document = services.update_document(db, document_id, payload, actor.id)
-    return success(data=DocumentDetail.model_validate(document), message="Document updated")
+    return success(data=serialize_documents(db, [document], DocumentDetail)[0], message="Document updated")
 
 
 @router.delete(
@@ -68,19 +70,19 @@ def delete_document(document_id: DocumentId, db: DB, actor: Editor):
 @router.patch("/{document_id}/archive", response_model=ApiResponse[DocumentDetail])
 def archive_document(document_id: DocumentId, db: DB, actor: Editor):
     document = services.archive_document(db, document_id, actor.id)
-    return success(data=DocumentDetail.model_validate(document), message="Document archived")
+    return success(data=serialize_documents(db, [document], DocumentDetail)[0], message="Document archived")
 
 
 @router.patch("/{document_id}/publish", response_model=ApiResponse[DocumentDetail])
 def publish_document(document_id: DocumentId, db: DB, actor: Editor):
     document = services.set_publication(db, document_id, actor.id, publish=True)
-    return success(data=DocumentDetail.model_validate(document), message="Document published")
+    return success(data=serialize_documents(db, [document], DocumentDetail)[0], message="Document published")
 
 
 @router.patch("/{document_id}/hide", response_model=ApiResponse[DocumentDetail])
 def hide_document(document_id: DocumentId, db: DB, actor: Editor):
     document = services.set_publication(db, document_id, actor.id, publish=False)
-    return success(data=DocumentDetail.model_validate(document), message="Document hidden")
+    return success(data=serialize_documents(db, [document], DocumentDetail)[0], message="Document hidden")
 
 
 @router.get("/{document_id}/versions", response_model=ApiResponse[list[DocumentVersionResponse]])
@@ -130,3 +132,15 @@ async def upload_document_version(
         message="Document version uploaded",
         status_code=201,
     )
+
+
+@router.put("/{document_id}/replacement", response_model=ApiResponse[DocumentDetail])
+def set_replacement(document_id: DocumentId, payload: ReplacementUpdate, db: DB, actor: Editor):
+    document = replacement_service.set_replacement(db, document_id, payload.target_document_id, payload.effective_on, actor.id)
+    return success(data=serialize_documents(db, [document], DocumentDetail)[0], message="Replacement saved")
+
+
+@router.delete("/{document_id}/replacement", response_model=ApiResponse[DocumentDetail])
+def remove_replacement(document_id: DocumentId, db: DB, actor: Editor):
+    document = replacement_service.remove_replacement(db, document_id, actor.id)
+    return success(data=serialize_documents(db, [document], DocumentDetail)[0], message="Replacement removed")

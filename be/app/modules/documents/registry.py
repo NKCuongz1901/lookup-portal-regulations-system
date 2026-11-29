@@ -6,6 +6,7 @@ from app.modules.documents.models import (
     Document,
     DocumentVersion,
     DocumentRelation,
+    DocumentReplacementEvent,
     DocumentTag,
     DocumentSegment,
 )
