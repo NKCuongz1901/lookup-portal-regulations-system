@@ -6,4 +6,6 @@ export const mainRoutes = {
   documentTypes: "/document-types",
   issuingUnits: "/issuing-units",
   tags: "/tags",
+  forms: "/forms",
+  procedureGroups: "/procedure-groups",
 } as const;

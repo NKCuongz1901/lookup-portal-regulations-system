@@ -6,7 +6,7 @@ import { readDocumentUpload, UploadValidationError } from "@/ultis/serverUpload"
 
 export async function GET(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const path = (await context.params).path.join("/");
-  if (!/^(users|documents(?:\/\d+(?:\/(?:versions|download-url))?)?|(?:document-types|issuing-units|tags)(?:\/[1-9]\d*)?|document-versions\/[1-9]\d*\/extraction-runs|extraction-runs\/[1-9]\d*(?:\/fields)?|extracted-fields\/[1-9]\d*\/reviews)$/.test(path)) {
+  if (!/^(users|forms(?:\/[1-9]\d*(?:\/(?:versions|download-url|history))?)?|documents(?:\/\d+(?:\/(?:versions|download-url))?)?|(?:document-types|issuing-units|tags|procedure-groups)(?:\/[1-9]\d*)?|document-versions\/[1-9]\d*\/extraction-runs|extraction-runs\/[1-9]\d*(?:\/fields)?|extracted-fields\/[1-9]\d*\/reviews)$/.test(path)) {
     return apiError(404, "Not found");
   }
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
@@ -22,7 +22,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pat
 
 export async function DELETE(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const path = (await context.params).path.join("/");
-  if (!/^documents\/[1-9]\d*(?:\/replacement)?$/.test(path)) return apiError(404, "Not found");
+  if (!/^(?:documents\/[1-9]\d*(?:\/replacement)?|(?:forms|procedure-groups)\/[1-9]\d*)$/.test(path)) return apiError(404, "Not found");
   if (!sameOrigin(request)) return apiError(403, "Invalid origin");
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return apiError(401, "Authentication required");
@@ -37,7 +37,7 @@ export async function DELETE(request: NextRequest, context: { params: Promise<{ 
 
 export async function PUT(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const path = (await context.params).path.join("/");
-  if (!/^documents\/[1-9]\d*\/replacement$/.test(path)) return apiError(404, "Not found");
+  if (!/^(?:documents\/[1-9]\d*\/replacement|forms\/[1-9]\d*\/documents)$/.test(path)) return apiError(404, "Not found");
   if (!sameOrigin(request)) return apiError(403, "Invalid origin");
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return apiError(401, "Authentication required");
@@ -55,7 +55,7 @@ export async function PUT(request: NextRequest, context: { params: Promise<{ pat
 
 export async function PATCH(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const path = (await context.params).path.join("/");
-  if (!/^(documents\/[1-9]\d*(?:\/(?:archive|publish|hide))?|(?:document-types|issuing-units|tags)\/[1-9]\d*)$/.test(path)) return apiError(404, "Not found");
+  if (!/^((?:documents|forms)\/[1-9]\d*(?:\/(?:archive|publish|hide))?|(?:document-types|issuing-units|tags|procedure-groups)\/[1-9]\d*)$/.test(path)) return apiError(404, "Not found");
   if (!sameOrigin(request)) return apiError(403, "Invalid origin");
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return apiError(401, "Authentication required");
@@ -79,15 +79,15 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ p
 
 export async function POST(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const path = (await context.params).path.join("/");
-  const isUpload = /^documents\/\d+\/versions$/.test(path);
+  const isUpload = /^(?:documents|forms)\/[1-9]\d*\/versions$/.test(path);
   const isExtraction = /^(document-versions\/[1-9]\d*\/extraction-runs|extraction-runs\/[1-9]\d*\/retry|extracted-fields\/[1-9]\d*\/reviews)$/.test(path);
-  if (!["documents", "document-types", "issuing-units", "tags"].includes(path) && !isUpload && !isExtraction) return apiError(404, "Not found");
+  if (!["documents", "document-types", "issuing-units", "tags", "forms", "procedure-groups"].includes(path) && !isUpload && !isExtraction) return apiError(404, "Not found");
   if (!sameOrigin(request)) return apiError(403, "Invalid origin");
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return apiError(401, "Authentication required");
   if (isUpload) {
     try {
-      const body = await readDocumentUpload(request);
+      const body = await readDocumentUpload(request, path.startsWith("forms/"));
       const upstream = await backendFetch(`/${path}`, {
         method: "POST", body, signal: AbortSignal.timeout(DOCUMENT_UPLOAD_TIMEOUT_MS),
       }, token);

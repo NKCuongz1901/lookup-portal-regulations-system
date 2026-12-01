@@ -1,6 +1,6 @@
 import type { DocumentDownload } from "@/interface/Document/Document.interface";
 
-export function downloadFile(file: DocumentDownload) {
+export function downloadFile(file: Pick<DocumentDownload, "url" | "file_name">) {
   const url = new URL(file.url);
   if (url.protocol !== "https:") throw new Error("Invalid download URL");
   // R2 supplies Content-Disposition: attachment. Native navigation avoids CORS

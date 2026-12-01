@@ -5,7 +5,7 @@ export class UploadValidationError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
 
-export async function readDocumentUpload(request: Request): Promise<FormData> {
+export async function readDocumentUpload(request: Request, allowChangeNote = false): Promise<FormData> {
   const contentType = request.headers.get("content-type") || "";
   if (!/^multipart\/form-data\s*;/i.test(contentType)) {
     throw new UploadValidationError(415, "Multipart form data required");
@@ -38,8 +38,12 @@ export async function readDocumentUpload(request: Request): Promise<FormData> {
     throw new UploadValidationError(422, "Invalid multipart request");
   }
   const files = form.getAll("file");
-  if (files.length !== 1 || !(files[0] instanceof File) || [...form.keys()].some((key) => key !== "file")) {
+  if (files.length !== 1 || !(files[0] instanceof File) || [...form.keys()].some((key) => key !== "file" && !(allowChangeNote && key === "change_note"))) {
     throw new UploadValidationError(422, "Exactly one file is required");
+  }
+  const notes = form.getAll("change_note");
+  if (notes.length > 1 || notes.some(note => typeof note !== "string" || note.length > 2000)) {
+    throw new UploadValidationError(422, "Invalid change note");
   }
   const error = documentFileError(files[0]);
   if (error) throw new UploadValidationError(files[0].size > DOCUMENT_MAX_FILE_SIZE ? 413 : 422, error);

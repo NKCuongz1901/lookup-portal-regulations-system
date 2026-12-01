@@ -10,4 +10,6 @@ export const API_ROUTES = {
   documentTypes: "/backend/document-types",
   issuingUnits: "/backend/issuing-units",
   tags: "/backend/tags",
+  forms: "/backend/forms",
+  procedureGroups: "/backend/procedure-groups",
 } as const;

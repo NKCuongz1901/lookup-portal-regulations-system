@@ -1,0 +1,19 @@
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+.filters { padding: 0 24px 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; }
+.filters :global(.ant-select) { width: 100%; }
+.footer, .actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.actions { justify-content: flex-start; margin-bottom: 20px; }
+.stack { display: grid; gap: 18px; }
+.text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.muted { color: #6b778c; font-size: 13px; }
+.file { padding: 18px; border: 1px solid #dbe6f3; background: #f6f9fd; border-radius: 12px; display: grid; gap: 8px; overflow-wrap: anywhere; }
+.related { border: 1px solid #e6ebf2; border-radius: 10px; padding: 16px; display: grid; gap: 10px; }
+.historyValues { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.historyValues dl { margin: 0; max-height: 340px; overflow: auto; }
+.historyValues dt { font-weight: 600; margin: 10px 0 4px; }
+.historyValues dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.alert { margin-bottom: 18px; }
+@media (max-width: 600px) {
+  .grid, .historyValues { grid-template-columns: 1fr; }
+  .filters { padding: 0 16px 16px; }
+}
