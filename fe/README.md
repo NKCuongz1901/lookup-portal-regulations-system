@@ -109,6 +109,31 @@ R2 thật. URL tải trực tiếp trong smoke là giả, không dùng để ki�
 API phân quyền/xuất bản được kiểm thử ở `be/tests/postgres/test_portal_documents.py`
 trên schema PostgreSQL tạm, với thao tác ký URL R2 được giả lập.
 
+## Hiệu lực và văn bản thay thế
+
+Admin: **Văn bản → Chi tiết → Hiệu lực & thay thế**. Có thể chỉnh ngày hiệu lực,
+tìm văn bản đã công bố để thay thế toàn bộ, xác nhận ngày áp dụng và gỡ quan hệ
+nếu nhập sai. Lưu/gỡ dùng `PUT` / `DELETE /api/v1/documents/{id}/replacement`;
+BE ghi lịch sử thao tác trong `document_replacement_events`.
+
+BE trả `validity` trong danh sách/chi tiết cho cả admin và sinh viên. Trạng thái
+được tính theo ngày Việt Nam: `replaced`, `expired`, `not_yet_effective`,
+`effective`, `unknown`. Ngày kết thúc bao gồm hết ngày đó; không cần job cập nhật
+trạng thái. Thiếu ngày bắt đầu thì chưa kết luận còn hiệu lực. Quan hệ thay thế
+cũ chưa có ngày được giữ lại, chờ giáo vụ xác nhận.
+
+Sinh viên thấy nhãn/cảnh báo ngay trong tra cứu và mở văn bản thay thế trong
+drawer. Hết hiệu lực không tự ẩn văn bản đã công bố. Khi văn bản thay thế bị
+ẩn/xóa, quan hệ vẫn có hiệu lực nhưng API sinh viên không trả mã, tên hay ID
+của văn bản đó. Quan hệ sửa đổi/bổ sung không được tính là thay thế toàn bộ.
+
+Cần migration BE `d2e84f6a9130` (`.venv/bin/alembic upgrade head` từ `be/`) và
+khởi động lại API. Migration giữ nguyên ngày đã nhập; sẽ dừng nếu dữ liệu cũ có
+nhiều quan hệ `replaced_by` cho cùng một văn bản để tránh tự chọn sai quan hệ.
+Kiểm thử: `npm run test:document-replacement`, BE
+`tests/test_document_validity.py` và `tests/postgres/test_document_replacement.py`
+(integration test cần `TEST_DATABASE_URL` trỏ tới database thử nghiệm).
+
 ## Đối chiếu trích xuất văn bản
 
 Vào **Văn bản → Chi tiết → Phiên bản → Đối chiếu trích xuất** trên một phiên bản

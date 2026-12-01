@@ -24,7 +24,7 @@ export function ValidityNotice({ validity, effectiveFrom, effectiveUntil, onOpen
   const description: Record<ValidityStatus, string> = {
     effective: `Có hiệu lực từ ${formatDate(effectiveFrom)}${effectiveUntil ? ` đến hết ngày ${formatDate(effectiveUntil)}` : ""}.`,
     expired: `Văn bản đã hết hiệu lực sau ngày ${formatDate(effectiveUntil)}. Nội dung được giữ lại để đối chiếu.`,
-    replaced: `Văn bản đã được thay thế từ ngày ${formatDate(replacement?.effective_on)}.`,
+    replaced: `Văn bản đã được thay thế từ ngày ${formatDate(replacement?.effective_on ?? null)}.`,
     not_yet_effective: `Văn bản bắt đầu có hiệu lực từ ngày ${formatDate(effectiveFrom)}.`,
     unknown: "Chưa đủ thông tin xác nhận hiệu lực. Vui lòng đối chiếu văn bản gốc hoặc liên hệ đơn vị ban hành.",
   };

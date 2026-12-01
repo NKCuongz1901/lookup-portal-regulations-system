@@ -18,6 +18,7 @@
     "test:document-download": "node --test tests/document-download.test.mjs",
     "test:document-upload": "node --test tests/document-upload.test.mjs",
     "test:document-edit": "node --test tests/document-edit.test.mjs",
+    "test:document-replacement": "node --test tests/document-replacement.test.mjs",
     "test:document-delete": "node --test tests/document-delete.test.mjs",
     "test:document-types": "node --test tests/document-types.test.mjs",
     "test:issuing-units": "node --test tests/issuing-units.test.mjs",
