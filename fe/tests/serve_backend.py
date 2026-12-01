@@ -82,6 +82,9 @@ def main():
                         created_at=created_at, updated_at=created_at,
                     ))
                 db.commit()
+                if os.environ.get("FORM_MANAGEMENT_SMOKE") == "1":
+                    from form_smoke_fixture import seed_forms
+                    seed_forms(db, users[0], unit)
                 if os.environ.get("EXTRACTION_REVIEW_SMOKE") == "1":
                     import json
                     from app.models import DocumentVersion, StoredFile
