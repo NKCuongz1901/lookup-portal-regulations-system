@@ -26,6 +26,11 @@ def build_storage_key(document_id: int, original_name: str) -> str:
     return f"documents/{document_id}/{uuid4().hex}_{safe_name}"
 
 
+def build_form_storage_key(form_id: int, original_name: str) -> str:
+    safe_name = original_name.replace("/", "_").replace("\\", "_")
+    return f"forms/{form_id}/{uuid4().hex}_{safe_name}"
+
+
 def upload_bytes(*, storage_key: str, content: bytes, content_type: str) -> str:
     """Upload bytes to R2. Returns the storage_key."""
     client = get_r2_client()

@@ -14,6 +14,9 @@ from app.modules.documents.router import router as documents_router
 from app.modules.documents.portal_router import router as portal_documents_router
 from app.modules.extractions.router import router as extractions_router
 from app.modules.users.router import router as users_router
+from app.modules.forms.router import router as forms_router
+from app.modules.forms.group_router import router as procedure_groups_router
+from app.modules.forms.portal_router import router as portal_forms_router
 
 app = FastAPI(
     title="University Regulations API",
@@ -28,7 +31,21 @@ api_v1.include_router(document_metadata_router)
 api_v1.include_router(documents_router)
 api_v1.include_router(portal_documents_router)
 api_v1.include_router(extractions_router)
+api_v1.include_router(forms_router)
+api_v1.include_router(procedure_groups_router)
+api_v1.include_router(portal_forms_router)
 app.include_router(api_v1)
+
+
+@app.middleware("http")
+async def private_form_responses(request: Request, call_next):
+    response = await call_next(request)
+    path = request.url.path
+    if any(path == prefix or path.startswith(prefix + "/") for prefix in (
+        "/api/v1/forms", "/api/v1/procedure-groups", "/api/v1/portal/forms",
+    )) or (path.startswith("/api/v1/portal/documents/") and path.endswith("/forms")):
+        response.headers["Cache-Control"] = "private, no-store"
+    return response
 
 
 @app.exception_handler(StarletteHTTPException)

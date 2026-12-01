@@ -21,7 +21,7 @@ def docs(db, actors, monkeypatch):
                        publication_status=Status.PUBLISHED, effective_from=date(2025, 1, 1))
         db.add(doc); db.flush()
         db.add(DocumentVersion(document=doc, version_number=1, is_current=True, created_by=actors["ADMIN"],
-                               file=StoredFile(storage_key=code, original_name=f"{code}.pdf", mime_type="application/pdf", size_bytes=100, uploaded_by=actors["ADMIN"])))
+                               file=StoredFile(storage_provider="r2", storage_key=code, original_name=f"{code}.pdf", mime_type="application/pdf", size_bytes=100, uploaded_by=actors["ADMIN"])))
         rows.append(doc)
     db.commit()
     return rows

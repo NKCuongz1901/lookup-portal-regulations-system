@@ -74,6 +74,7 @@ def test_models_register_alongside_auth_and_resolve_foreign_keys():
     configure_mappers()
     assert set(Base.metadata.tables) == DOCUMENT_TABLES | {
         "users", "roles", "user_roles", "extraction_runs", "extracted_fields", "field_evidences", "field_reviews", "document_replacement_events",
+        "procedure_groups", "forms", "form_versions", "form_document_links", "form_tags", "form_events",
     }
     for table_name in DOCUMENT_TABLES:
         for foreign_key in Base.metadata.tables[table_name].foreign_keys:
