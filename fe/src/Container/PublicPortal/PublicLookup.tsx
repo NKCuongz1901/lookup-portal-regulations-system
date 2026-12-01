@@ -13,6 +13,7 @@ import { ValidityTag, ValidityNotice } from "@/Components/DocumentValidity/Docum
 import type { PortalLookup } from "@/interface/Document/PortalDocument.interface";
 import common from "./PublicPortal.module.scss";
 import styles from "./PublicLookup.module.scss";
+import DocumentForms from "./DocumentForms";
 
 const PdfReader = dynamic(() => import("@/Components/PdfReader/PdfReader"), { ssr: false, loading: () => <Skeleton active paragraph={{ rows: 8 }} /> });
 const filterKeys = ["search", "document_type_id", "issuing_unit_id", "tag_id", "academic_year"] as const;
@@ -69,6 +70,7 @@ function Detail({ id, onClose, returnPath, onOpenReplacement }: { id: number; on
       </div><Button type="primary" icon={<DownloadOutlined />} loading={downloading} disabled={!version} onClick={() => void download()}>Tải file</Button></section>
       {downloadError && <Failure error={downloadError} retry={() => void download()} returnPath={returnPath} />}
       <Tabs key={version?.id ?? "no-file"} defaultActiveKey={isPdf ? "pdf" : "info"} destroyOnHidden items={[
+        { key: "forms", label: "Biểu mẫu liên quan", children: <DocumentForms documentId={id} returnPath={returnPath} /> },
         { key: "pdf", label: "Xem PDF", children: isPdf && version
           ? <PdfPreview id={id} versionId={version.id} returnPath={returnPath} reloadDetail={reload} />
           : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={version ? "File này chưa hỗ trợ xem trực tiếp. Chọn Tải file để đọc trên thiết bị của bạn." : "Văn bản chưa có file để xem."} /> },

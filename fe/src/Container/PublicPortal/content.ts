@@ -3,6 +3,7 @@ export const portalLinks = [
   { href: "/danh-muc", label: "Danh mục văn bản" }, { href: "/huong-dan", label: "Hướng dẫn" },
   { href: "/lien-he", label: "Liên hệ" },
   { href: "/tra-cuu", label: "Tra cứu" },
+  { href: "/bieu-mau", label: "Biểu mẫu" },
 ];
 export const categories = [
   { id: "dao-tao", icon: "book", color: "blue", label: "Đào tạo & học vụ", tag: "HỌC TẬP", description: "Đồng hành cùng bạn trong từng học kỳ, từ đăng ký học phần đến hoàn thành chương trình.", topics: ["Quy chế đào tạo", "Đăng ký và quản lý học phần", "Kế hoạch học tập", "Tạm dừng và tiếp tục học"] },

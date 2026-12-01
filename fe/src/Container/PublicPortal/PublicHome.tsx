@@ -30,7 +30,7 @@ export function CategoryGrid() {
       </button>;
     })}
   </div><Drawer open={selected !== null} onClose={() => setSelected(null)} title={selected?.label} size={480} styles={{ wrapper: { maxWidth: "100vw" } }}>
-    {selected && <div className={styles.categoryDetail}><Tag color="blue">Định hướng nội dung</Tag><p>{selected.description}</p><h3>Các chủ đề trong danh mục</h3><ul>{selected.topics.map(topic => <li key={topic}><CheckCircleOutlined />{topic}</li>)}</ul><div className={styles.infoNote}><LockOutlined /><p>Đăng nhập để tìm theo tên, ký hiệu hoặc nội dung văn bản đã công bố, kết hợp loại văn bản, đơn vị ban hành và năm học.</p></div><Button type="primary" block href="/tra-cuu">Đến không gian tra cứu</Button><Button block href="/huong-dan" style={{ marginTop: 12 }}>Xem hướng dẫn sử dụng</Button></div>}
+    {selected && <div className={styles.categoryDetail}><Tag color="blue">Định hướng nội dung</Tag><p>{selected.description}</p><h3>Các chủ đề trong danh mục</h3><ul>{selected.topics.map(topic => <li key={topic}><CheckCircleOutlined />{topic}</li>)}</ul><div className={styles.infoNote}><LockOutlined /><p>Đăng nhập để tìm theo tên, ký hiệu hoặc nội dung văn bản đã công bố, kết hợp loại văn bản, đơn vị ban hành và năm học.</p></div><Button type="primary" block href={selected.id === "bieu-mau" ? "/bieu-mau" : "/tra-cuu"}>{selected.id === "bieu-mau" ? "Tra cứu biểu mẫu" : "Đến không gian tra cứu"}</Button><Button block href="/huong-dan" style={{ marginTop: 12 }}>Xem hướng dẫn sử dụng</Button></div>}
   </Drawer></>;
 }
 
