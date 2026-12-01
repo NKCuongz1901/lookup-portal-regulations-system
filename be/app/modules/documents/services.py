@@ -1,6 +1,4 @@
 import hashlib
-import io
-import zipfile
 from pathlib import Path
 
 from botocore.exceptions import BotoCoreError, ClientError
@@ -22,6 +20,7 @@ from app.modules.documents.schemas import (
 )
 from app.modules.extractions.tasks import enqueue_document_parse
 from app.modules.files.models import StoredFile
+from app.modules.files.validation import validate_file_content as _validate_file_content
 
 ALLOWED_EXTENSIONS = {".pdf", ".docx"}
 MIME_BY_EXTENSION = {
@@ -189,20 +188,6 @@ def set_publication(db: Session, document_id: int, actor_id: int, *, publish: bo
             if publish:
                 document.published_at = func.now()
     return get_document(db, document_id)
-
-
-def _validate_file_content(extension: str, content: bytes) -> None:
-    if extension == ".pdf":
-        if not content.startswith(b"%PDF-"):
-            raise HTTPException(422, "File content is not a valid PDF")
-    elif extension == ".docx":
-        # DOCX is a ZIP package that must contain the main document part.
-        try:
-            with zipfile.ZipFile(io.BytesIO(content)) as archive:
-                if "word/document.xml" not in archive.namelist():
-                    raise HTTPException(422, "File content is not a valid DOCX")
-        except zipfile.BadZipFile:
-            raise HTTPException(422, "File content is not a valid DOCX")
 
 
 def _get_version_with_file(db: Session, version_id: int) -> DocumentVersion:
