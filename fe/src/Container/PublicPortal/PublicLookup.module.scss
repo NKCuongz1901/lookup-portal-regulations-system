@@ -1,10 +1,48 @@
 .page { background: #f7f9fc; font-size: 1rem; min-height: 70vh; }
 .intro { padding: 36px 0 40px; background: #edf2f9; border-bottom: 1px solid #dce5f1; nav { display: flex; gap: 12px; font-size: .875rem; color: #546c8c; } h1 { margin: 20px 0 10px; font-size: 2.25rem; font-weight: 650; letter-spacing: -.8px; color: #152e50; } p { margin: 0; color: #526680; } }
 .workspace { padding-block: 32px 60px; }
-.searchPanel { padding: 28px; background: #fff; border: 1px solid #dfe7f1; border-radius: 12px; margin-bottom: 24px; :global(.ant-form-item-label) label { font-size: .875rem; } }
-.searchRow { display: flex; gap: 16px; align-items: end; > :global(.ant-form-item) { flex: 1; } > :global(.ant-btn) { margin-bottom: 24px; } }
-.filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; :global(.ant-form-item) { margin-bottom: 12px; } }
-.filterActions { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #64748b; font-size: .875rem; }
+.searchPanel {
+  padding: 26px 28px 20px;
+  margin-bottom: 24px;
+  background: #fff;
+  border: 1px solid #e0e7f0;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px #213e6410;
+
+  :global(.ant-form-item-label) { padding-bottom: 8px; }
+  :global(.ant-form-item-label) > label { height: auto; color: #415673; font-size: 13px; font-weight: 600; }
+  :global(.ant-select) { width: 100%; min-width: 0; }
+  :global(.ant-input-affix-wrapper), :global(.ant-select) { border-radius: 10px; }
+  :global(.ant-input-prefix) { margin-inline-end: 10px; color: #7b8eaa; }
+  :global(.ant-input)::placeholder { color: #8798ad; font-size: 14px; }
+}
+.filterHeader { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; }
+.filterHeading {
+  display: flex; align-items: center; gap: 12px; min-width: 0;
+  h2 { margin: 0; color: #1c385d; font-size: 17px; font-weight: 650; line-height: 1.5; }
+  p { margin: 3px 0 0; color: #78879b; font-size: 13px; line-height: 1.5; }
+}
+.filterIcon { width: 40px; height: 40px; display: grid; place-items: center; flex-shrink: 0; border-radius: 12px; background: #edf3fb; color: #315f98; font-size: 18px; }
+.filterHeader .resetFilters { height: 34px; padding-inline: 10px; color: #637792; font-size: 13px; flex-shrink: 0; }
+.filterHeader .resetFilters:hover { background: #edf3fb; color: #214c87; }
+.searchRow {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; margin-bottom: 22px;
+  > :global(.ant-form-item) { min-width: 0; margin-bottom: 0; }
+  :global(.ant-input-affix-wrapper) { height: 48px; padding-inline: 15px; border-color: #d8e3f0; }
+  :global(.ant-input-affix-wrapper):hover { border-color: #89a7cb; }
+  :global(.ant-input-affix-wrapper-focused) { border-color: #527fb7; box-shadow: 0 0 0 3px #214c8710; }
+  > :global(.ant-btn) { height: 48px; min-width: 138px; padding-inline: 24px; border-radius: 10px; font-size: 14px; font-weight: 600; box-shadow: 0 3px 8px #214c8718; }
+}
+.filters {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px;
+  padding: 20px; background: #f6f8fb; border: 1px solid #edf1f6; border-radius: 12px;
+  > :global(.ant-form-item) { min-width: 0; margin-bottom: 0; }
+  :global(.ant-select) { background: #fff; }
+}
+.filterFooter { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 16px; color: #7b899d; font-size: 12px; line-height: 1.6; strong { color: #5c708c; font-weight: 500; } }
+.filters.formFilters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.filterCount { padding: 3px 10px; border-radius: 6px; color: #315f98; background: #edf3fb; font-size: 12px; }
+.linkedFilter { margin-top: 14px; }
 .results { margin-top: 32px; }
 .resultHeading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; h2 { font-size: 1.5rem; margin: 0; font-weight: 650; } p { color: #64748b; font-size: .875rem; margin: 6px 0 0; } }
 .documentList { display: grid; gap: 14px; }
@@ -22,11 +60,18 @@
 .filePanel { display: flex; align-items: center; gap: 15px; background: #f0f5fb; border: 1px solid #dae5f2; padding: 20px; border-radius: 12px; margin: 25px 0; > :global(.anticon) { font-size: 1.75rem; color: #486c9d; } > div { flex: 1; min-width: 0; } h3 { font-size: 1rem; margin: 0 0 8px; } p { font-size: .875rem; margin: 0; overflow-wrap: anywhere; } > div > span { font-size: .875rem; color: #526680; } }
 .note { color: #64748b; font-size: .875rem; line-height: 1.8; }
 .previewLoading { min-height: 360px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: #526680; font-size: 1rem; }
-@media (max-width: 900px) { .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .filters, .filters.formFilters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) {
   .intro { padding-block: 26px; h1 { font-size: 1.8rem; } }
-  .workspace { padding-block: 22px 40px; }.searchPanel { padding: 20px; }.searchRow { display: block; > :global(.ant-btn) { width: 100%; margin-bottom: 20px; } }.filters { grid-template-columns: 1fr; gap: 0; }
-  .filterActions { align-items: flex-start; gap: 6px; flex-direction: column; }.filterActions > :global(.ant-btn) { padding-left: 0; }
+  .workspace { padding-block: 22px 40px; }
+  .searchPanel { padding: 20px 16px 16px; border-radius: 14px; }
+  .filterHeader { align-items: flex-start; gap: 10px; margin-bottom: 20px; }
+  .filterHeading { gap: 9px; h2 { font-size: 15px; } p { display: none; } }
+  .filterIcon { width: 32px; height: 32px; border-radius: 9px; font-size: 16px; }
+  .filterHeader .resetFilters { height: 32px; padding-inline: 6px; font-size: 12px; }
+  .searchRow { grid-template-columns: 1fr; gap: 12px; margin-bottom: 18px; > :global(.ant-btn) { width: 100%; } }
+  .filters, .filters.formFilters { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
+  .filterFooter { align-items: flex-start; flex-direction: column; font-size: 11px; }
   .resultHeading { align-items: flex-start; h2 { font-size: 1.25rem; } }.documentCard { padding: 20px; flex-wrap: wrap; gap: 16px; }.documentIcon { display: none; }.documentInfo { flex-basis: 100%; }.documentCard > :global(.ant-btn) { width: 100%; }
   .filePanel { flex-wrap: wrap; > :global(.ant-btn) { width: 100%; } }
 }

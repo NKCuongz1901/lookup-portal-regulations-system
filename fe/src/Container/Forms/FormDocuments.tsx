@@ -1,13 +1,13 @@
 "use client";
 import { useCallback, useState } from "react";
 import Link from "next/link";
-import { Alert, App, Button, Empty, Input, Modal, Table } from "antd";
+import { Alert, App, Button, Empty, Input, Modal, Select, Table } from "antd";
 import type { Key } from "react";
 import { getDocuments } from "@/apis/documentApis";
 import { linkFormDocuments } from "@/apis/formApis";
-import type { DocumentItem } from "@/interface/Document/Document.interface";
+import type { DocumentItem, PublicationStatus } from "@/interface/Document/Document.interface";
 import { ValidityTag } from "@/Components/DocumentValidity/DocumentValidity";
-import StatusTag from "@/Components/StatusTag/StatusTag";
+import StatusTag, { publicationLabels } from "@/Components/StatusTag/StatusTag";
 import useResource from "@/hooks/useResource";
 import { formError } from "@/ultis/formManagement";
 import styles from "./Forms.module.scss";
@@ -16,10 +16,11 @@ function LinkPicker({ id, documents, onClose, onSaved }: { id: number; documents
   const [selected, setSelected] = useState<Key[]>(documents.map(doc => doc.id));
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [status, setStatus] = useState<PublicationStatus>();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string>();
   const { message } = App.useApp();
-  const loader = useCallback((signal: AbortSignal) => getDocuments({ search, page, itemsPerPage: 10 }, signal), [search, page]);
+  const loader = useCallback((signal: AbortSignal) => getDocuments({ search, page, itemsPerPage: 10, publication_status: status }, signal), [search, page, status]);
   const result = useResource(loader);
   async function save() {
     if (saving) return;
@@ -33,6 +34,7 @@ function LinkPicker({ id, documents, onClose, onSaved }: { id: number; documents
     <div className={styles.stack}>
       <Alert type="info" showIcon title="Sinh viên chỉ thấy các quy chế đã công bố. Trạng thái hiệu lực của quy chế không tự động ẩn biểu mẫu." />
       <Input.Search disabled={saving} aria-label="Tìm quy chế để liên kết" placeholder="Tên hoặc mã quy chế" maxLength={200} allowClear onSearch={value => { setSearch(value.trim()); setPage(1); }} />
+      <Select aria-label="Trạng thái quy chế liên kết" disabled={saving} allowClear placeholder="Quy chế chưa lưu trữ" value={status} onChange={value => { setStatus(value); setPage(1); }} options={Object.entries(publicationLabels).map(([value, label]) => ({ value, label }))} />
       {(error || result.error) && <Alert type="error" showIcon title={error || result.error} action={result.error && <Button onClick={result.reload}>Thử lại</Button>} />}
       <div>Đã chọn {selected.length}/100 quy chế <Button type="link" disabled={saving} onClick={() => setSelected([])}>Bỏ chọn tất cả</Button></div>
       <Table<DocumentItem> rowKey="id" dataSource={result.error ? [] : result.data?.data} loading={result.loading} scroll={{ x: 550 }}

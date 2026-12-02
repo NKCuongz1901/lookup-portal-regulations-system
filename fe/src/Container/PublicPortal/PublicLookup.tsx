@@ -4,7 +4,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Alert, Button, Descriptions, Drawer, Empty, Form, Input, Pagination, Select, Skeleton, Space, Spin, Tabs, Tag } from "antd";
-import { DownloadOutlined, FileTextOutlined, FilterOutlined, ReloadOutlined, SearchOutlined } from "@ant-design/icons";
+import { DownloadOutlined, FileTextOutlined, ReloadOutlined, SearchOutlined } from "@ant-design/icons";
 import { getPortalDocument, getPortalDownload, getPortalFilters, getPortalPdf, listPortalDocuments, PortalApiError } from "@/apis/portalDocumentApis";
 import usePortalResource from "@/hooks/usePortalResource";
 import { downloadFile } from "@/ultis/downloadFile";
@@ -14,6 +14,7 @@ import type { PortalLookup } from "@/interface/Document/PortalDocument.interface
 import common from "./PublicPortal.module.scss";
 import styles from "./PublicLookup.module.scss";
 import DocumentForms from "./DocumentForms";
+import LookupFilterPanel from "./LookupFilterPanel";
 
 const PdfReader = dynamic(() => import("@/Components/PdfReader/PdfReader"), { ssr: false, loading: () => <Skeleton active paragraph={{ rows: 8 }} /> });
 const filterKeys = ["search", "document_type_id", "issuing_unit_id", "tag_id", "academic_year"] as const;
@@ -93,6 +94,7 @@ function Detail({ id, onClose, returnPath, onOpenReplacement }: { id: number; on
 }
 
 export default function PublicLookup() {
+  const [filterResetKey, setFilterResetKey] = useState(0);
   const searchParams = useSearchParams();
   const router = useRouter();
   const selectedId = positiveId(searchParams.get("document"));
@@ -119,15 +121,20 @@ export default function PublicLookup() {
   return <main id="noi-dung" className={styles.page}>
     <section className={styles.intro}><div className={common.container}><nav aria-label="Đường dẫn"><Link href="/">Trang chủ</Link><span>/</span><span>Tra cứu văn bản</span></nav><h1>Tra cứu văn bản & quy định</h1><p>Tìm theo tên, ký hiệu hoặc nội dung đã parse của văn bản đã công bố, rồi xem thông tin và tải file hiện hành.</p></div></section>
     <div className={`${common.container} ${styles.workspace}`}>
-      <Form key={JSON.stringify(filters)} layout="vertical" initialValues={filters} onFinish={values => navigate(values)} className={styles.searchPanel}>
-        <div className={styles.searchRow}><Form.Item name="search" label="Tìm theo tên, số / ký hiệu hoặc nội dung văn bản"><Input allowClear prefix={<SearchOutlined />} placeholder="Ví dụ: học phí, miễn giảm, quy chế đào tạo…" maxLength={200} /></Form.Item><Button type="primary" htmlType="submit" icon={<SearchOutlined />}>Tìm kiếm</Button></div>
+      <LookupFilterPanel title="Tìm kiếm văn bản" appliedCount={Object.values(filters).filter(Boolean).length} onReset={() => {
+        setFilterResetKey(value => value + 1);
+        navigate({});
+      }}>
+      <Form key={`${filterResetKey}-${JSON.stringify(filters)}`} layout="vertical" initialValues={filters} onFinish={values => navigate(values)}>
+        <div className={styles.searchRow}><Form.Item name="search" label="Từ khóa tìm kiếm"><Input allowClear prefix={<SearchOutlined />} placeholder="Tên, số / ký hiệu hoặc nội dung văn bản…" maxLength={200} /></Form.Item><Button type="primary" htmlType="submit" icon={<SearchOutlined />}>Tìm kiếm</Button></div>
         <div className={styles.filters}>
           <Form.Item name="document_type_id" label="Loại văn bản"><Select allowClear showSearch={{ optionFilterProp: "label" }} placeholder="Tất cả loại" options={selectOptions(options.data?.data.document_types)} loading={options.loading} /></Form.Item>
           <Form.Item name="issuing_unit_id" label="Đơn vị ban hành"><Select allowClear showSearch={{ optionFilterProp: "label" }} placeholder="Tất cả đơn vị" options={selectOptions(options.data?.data.issuing_units)} loading={options.loading} /></Form.Item>
           <Form.Item name="academic_year" label="Năm học"><Select allowClear placeholder="Tất cả năm học" options={options.data?.data.academic_years.map(year => ({ value: year, label: year }))} loading={options.loading} /></Form.Item>
-          <Form.Item name="tag_id" label="Tags"><Select allowClear showSearch={{ optionFilterProp: "label" }} placeholder="Tất cả tags" options={selectOptions(options.data?.data.tags)} loading={options.loading} /></Form.Item>
-        </div><div className={styles.filterActions}><span><FilterOutlined /> Chọn bộ lọc rồi bấm Tìm kiếm</span><Button type="link" onClick={() => navigate({})}>Xóa bộ lọc</Button></div>
+          <Form.Item name="tag_id" label="Chủ đề / thẻ"><Select allowClear showSearch={{ optionFilterProp: "label" }} placeholder="Tất cả chủ đề" options={selectOptions(options.data?.data.tags)} loading={options.loading} /></Form.Item>
+        </div>
       </Form>
+      </LookupFilterPanel>
       {options.error && <Failure error={options.error} retry={options.reload} returnPath={returnPath} />}
       <section aria-label="Kết quả tra cứu" aria-busy={loading} className={styles.results}>
         <div className={styles.resultHeading}><div><h2>Kết quả tra cứu</h2><p aria-live="polite">{loading ? "Đang tải văn bản…" : data ? `${data.meta?.total ?? 0} văn bản · Ngày ban hành mới nhất trước` : "Chưa tải được kết quả"}</p></div><Button icon={<ReloadOutlined />} onClick={reload} loading={loading}>Làm mới</Button></div>

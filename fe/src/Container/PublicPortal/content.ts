@@ -15,6 +15,7 @@ export const categories = [
 ] as const;
 export type PortalCategory = typeof categories[number];
 export const faqItems = [
+  { key: "forms", label: "Tôi tìm và tải biểu mẫu ở đâu?", children: "Đăng nhập rồi mở Biểu mẫu để tìm theo mã, tên hoặc mô tả. Bạn có thể lọc theo nhóm thủ tục, đơn vị, năm học, đối tượng và thẻ. Mở Chi tiết & tải file để đọc hướng dẫn, đối chiếu quy chế liên quan và tải phiên bản hiện hành. Trong chi tiết văn bản, tab Biểu mẫu liên quan dẫn đến các mẫu đã được công bố." },
   { key: "public", label: "Tôi có cần đăng nhập để xem website không?", children: "Bạn có thể xem trang chủ, giới thiệu, danh mục chủ đề, hướng dẫn và thông tin liên hệ mà không cần đăng nhập. Khi sử dụng chức năng tra cứu văn bản, bạn cần đăng nhập bằng tài khoản được cấp." },
   { key: "account", label: "Tôi sử dụng tài khoản nào để đăng nhập?", children: "Sử dụng email và mật khẩu của tài khoản đã được cấp trên cổng văn bản. Nếu chưa có tài khoản hoặc quên mật khẩu, vui lòng liên hệ cán bộ phụ trách để được hỗ trợ; không sử dụng mật khẩu của một hệ thống khác nếu chưa được hướng dẫn." },
   { key: "lookup", label: "Tôi tra cứu và tải văn bản như thế nào?", children: "Sau khi đăng nhập, mở Tra cứu, nhập tên, số / ký hiệu hoặc cụm từ trong nội dung văn bản. Bạn có thể kết hợp bộ lọc loại văn bản, đơn vị ban hành, năm học và tags rồi bấm Tìm kiếm. Kết quả có thể hiện đoạn nội dung khớp. Mở Chi tiết để xem thông tin và tải file hiện hành. Chỉ văn bản đã được công bố và đã parse mới tìm được theo nội dung." },

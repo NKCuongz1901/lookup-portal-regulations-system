@@ -42,6 +42,60 @@ uvicorn app.main:app --reload
 #start celery
 celery -A app.core.celery_app.celery_app worker -l info --pool=solo
 
+## Quản lý và tra cứu biểu mẫu
+
+BE cần migration `e3f72a1c940b`. FE sử dụng cấu hình `BACKEND_API_URL` hiện có,
+không cần thêm package hay biến môi trường cho tính năng biểu mẫu.
+
+- Admin/staff: menu **Biểu mẫu** (`/forms`) và **Nhóm thủ tục** (`/procedure-groups`).
+- Biểu mẫu có tìm kiếm, lọc, phân trang, tạo/sửa thông tin; drawer chi tiết gồm
+  thông tin, phiên bản, quy chế liên quan, lịch sử trước/sau thay đổi.
+- Upload PDF/DOCX tối đa 20 MB, có ghi chú và tiến độ. Upload vào biểu mẫu đã
+  công bố đưa biểu mẫu về nháp; cán bộ cần công bố lại. Có tải file hiện hành
+  và file của phiên bản cũ, công bố/ẩn/lưu trữ/xóa với xác nhận.
+- Chọn nhiều quy chế qua bảng có tìm kiếm, lọc trạng thái và phân trang;
+  giữ lựa chọn khi chuyển trang. Quy chế chưa công bố không hiện với sinh viên.
+- Nhóm thủ tục hỗ trợ tạo/sửa, kích hoạt/ngừng sử dụng và xóa nhóm chưa được dùng.
+  Nhóm có liên kết trả lỗi 409 và hướng dẫn ngừng sử dụng. Biểu mẫu đã xóa vẫn
+  giữ file/lịch sử; thông báo xóa có nút xem lịch sử.
+- Sinh viên: **Biểu mẫu** (`/bieu-mau`) yêu cầu đăng nhập. Tìm mã/tên/mô tả,
+  lọc nhóm thủ tục, đơn vị, năm học, đối tượng, thẻ; xem hướng dẫn, quy chế liên quan,
+  cảnh báo hiệu lực/văn bản thay thế và tải file hiện hành.
+- **Tra cứu văn bản → Chi tiết → Biểu mẫu liên quan** gọi API liên kết ngược.
+  Bộ lọc, trang và biểu mẫu đang mở lưu trên URL, được giữ lại sau đăng nhập.
+
+BFF quản trị mở các API `/forms`, `/procedure-groups` theo từng HTTP method.
+Multipart chỉ cho `file` và `change_note` (tối đa 2.000 ký tự) ở upload biểu mẫu;
+upload văn bản vẫn chỉ nhận `file`. Cookie quản trị và sinh viên tách biệt.
+BFF sinh viên chỉ cho GET `/portal/forms`, `/filters`, `/{id}`, `/{id}/download-url`
+và `/portal/documents/{id}/forms`, không mở quản lý hay lịch sử phiên bản.
+Download dùng URL HTTPS do BE cấp, không gửi JWT sang R2. URL đã cấp còn hiệu lực
+đến hết TTL của BE. Upload timeout yêu cầu kiểm tra lại phiên bản trước khi thử lại.
+
+Kiểm thử (Node 22+):
+
+```bash
+npm run test:forms
+npm run typecheck
+npm run lint
+NEXT_DIST_DIR=.next-forms npm run build
+bash tests/run-forms-smoke.sh
+# Trong terminal khác, khi test server đã sẵn sàng:
+npm run test:forms-flow
+node --test tests/auth.test.mjs tests/document-create.test.mjs
+```
+
+Smoke environment chạy FE ở `http://localhost:3100`, API ở `127.0.0.1:8001`
+và PostgreSQL tạm (cần PostgreSQL 16, có thể cấu hình `SMOKE_PG_BIN`). Tài khoản
+chỉ dùng trong môi trường này: `test-admin@example.com`, `test-staff@example.com`,
+`test-student@example.com`; mật khẩu `Regula-test-only-2026!`. Dừng bằng Ctrl-C
+để rollback schema và tắt các tiến trình thử nghiệm. R2 được mock: không ghi
+bucket thật; URL tải trong fixture chỉ để kiểm tra luồng cấp URL.
+
+Các test trong `forms.test.mjs` chạy độc lập. `forms-flow.integration.mjs`,
+`auth.test.mjs`, `document-create.test.mjs` cần môi trường smoke đang chạy;
+không chạy chúng với database ứng dụng.
+
 ## Cổng public DAU
 
 Trang chủ `/` là giao diện public của Đại học Kiến trúc Đà Nẵng, tham khảo bố cục

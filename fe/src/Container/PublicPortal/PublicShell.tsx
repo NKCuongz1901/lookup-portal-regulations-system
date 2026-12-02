@@ -52,7 +52,7 @@ function Footer() {
   return <footer className={styles.footer} id="chan-trang">
     <div className={`${styles.container} ${styles.footerGrid}`}>
       <div><DauBrand footer /><p>Thông tin rõ ràng, kết nối dễ dàng.<br />Đồng hành cùng sinh viên trong suốt hành trình học tập.</p></div>
-      <div><h3>Khám phá</h3>{portalLinks.slice(1, 4).map(link => <Link href={link.href} key={link.href}>{link.label}</Link>)}</div>
+      <div><h3>Khám phá</h3>{portalLinks.slice(1, 4).map(link => <Link href={link.href} key={link.href}>{link.label}</Link>)}<Link href="/bieu-mau">Biểu mẫu sinh viên</Link></div>
       <div><h3>Kết nối với DAU</h3><a href="https://dau.edu.vn/" target="_blank" rel="noopener noreferrer">Website Nhà trường ↗</a><Link href="/lien-he">Thông tin liên hệ</Link><Link href="/login">Đăng nhập quản trị</Link></div>
       <div><h3>Trường Đại học Kiến trúc Đà Nẵng</h3><p><EnvironmentOutlined /> 566 Núi Thành, phường Hòa Cường,<br />thành phố Đà Nẵng</p><a href="mailto:infor@dau.edu.vn"><MailOutlined /> infor@dau.edu.vn</a></div>
     </div>

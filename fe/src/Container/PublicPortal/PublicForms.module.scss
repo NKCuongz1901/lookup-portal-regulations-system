@@ -1,6 +1,4 @@
-.filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 20px; }
+.summary { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .instructions { margin: 24px 0; padding: 22px; border: 1px solid #dce5f0; border-radius: 12px; background: #f7f9fc; h3 { margin: 0 0 12px; font-size: 18px; font-weight: 600; } p { margin: 0; white-space: pre-wrap; line-height: 1.8; overflow-wrap: anywhere; } }
 .related { margin-top: 28px; display: grid; gap: 16px; > h3 { font-size: 18px; font-weight: 600; margin: 0; } article { border: 1px solid #e0e7f0; padding: 20px; border-radius: 10px; } a { color: #214c87; font-weight: 600; overflow-wrap: anywhere; } }
 .relatedList { display: grid; gap: 16px; > article { border: 1px solid #e0e7f0; border-radius: 10px; padding: 18px; } h3 { margin: 8px 0; font-size: 17px; } p { color: #65758d; } }
-@media (max-width: 900px) { .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 600px) { .filters { grid-template-columns: 1fr; gap: 0; } }

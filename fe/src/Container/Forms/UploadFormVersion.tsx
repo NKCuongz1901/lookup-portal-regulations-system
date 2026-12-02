@@ -9,7 +9,7 @@ import { uploadFormVersion } from "@/apis/formApis";
 import type { FormVersion } from "@/interface/Form/Form.interface";
 import { documentFileError } from "@/ultis/documentUpload";
 import { requestError } from "@/ultis/requestError";
-import styles from "./FormVersions.module.scss";
+import styles from "../Documents/DocumentVersions.module.scss";
 
 export default function UploadFormVersion({ formId, disabled, onUploaded, onUploadingChange }: {
   formId: number;
