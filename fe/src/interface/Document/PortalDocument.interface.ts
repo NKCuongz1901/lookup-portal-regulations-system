@@ -12,11 +12,12 @@ export interface PortalDocument {
   academic_year: string | null;
   match_snippets?: PortalMatchSnippet[];
   validity?: DocumentValidity | null;
+  is_bookmarked?: boolean;
 }
 export interface PortalDocumentDetail extends PortalDocument {
   description: string | null; applicable_subject_codes: string[]; published_at: string | null;
   current_version: { id: number; version_number: number; file: { original_name: string; mime_type: string; size_bytes: number } } | null;
 }
 export interface PortalFilterOptions {
-  document_types: PortalLookup[]; issuing_units: PortalLookup[]; tags: PortalLookup[]; academic_years: string[];
+  document_types: PortalLookup[]; issuing_units: PortalLookup[]; tags: PortalLookup[]; academic_years: string[]; subject_codes: string[];
 }

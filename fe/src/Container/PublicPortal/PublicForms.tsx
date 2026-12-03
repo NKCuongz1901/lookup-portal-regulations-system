@@ -13,6 +13,7 @@ import common from "./PublicPortal.module.scss";
 import styles from "./PublicLookup.module.scss";
 import formStyles from "./PublicForms.module.scss";
 import LookupFilterPanel from "./LookupFilterPanel";
+import BookmarkButton from "./BookmarkButton";
 
 export default function PublicForms() {
   const [filterResetKey, setFilterResetKey] = useState(0);
@@ -52,7 +53,7 @@ export default function PublicForms() {
       </LookupFilterPanel>
       {options.error && <PortalFailure error={options.error} retry={options.reload} returnPath={returnPath} />}
       <section className={styles.results} aria-label="Kết quả biểu mẫu" aria-busy={loading}>
-        <div className={styles.resultHeading}><div><h2>Kết quả tra cứu</h2><p aria-live="polite">{loading ? "Đang tải biểu mẫu…" : data ? `${data.meta?.total ?? 0} biểu mẫu · Cập nhật gần nhất trước` : "Chưa tải được kết quả"}</p></div><Button icon={<ReloadOutlined />} loading={loading} onClick={() => { reload(); options.reload(); }}>Làm mới</Button></div>
+        <div className={styles.resultHeading}><div><h2>Kết quả tra cứu</h2><p aria-live="polite">{loading ? "Đang tải biểu mẫu…" : data ? `${data.meta?.total ?? 0} biểu mẫu · Cập nhật gần nhất trước` : "Chưa tải được kết quả"}</p></div><Space wrap><Link href="/tai-lieu-da-luu">Tài liệu đã lưu</Link><Button icon={<ReloadOutlined />} loading={loading} onClick={() => { reload(); options.reload(); }}>Làm mới</Button></Space></div>
         {loading ? <Skeleton active paragraph={{ rows: 8 }} /> : error ? <PortalFailure error={error} retry={reload} returnPath={returnPath} /> : data?.data.length ? <div className={styles.documentList}>
           {data.data.map(form => <article className={styles.documentCard} key={form.id}>
             <span className={styles.documentIcon}><FileTextOutlined /></span><div className={styles.documentInfo}>
@@ -62,7 +63,7 @@ export default function PublicForms() {
               {form.description && <p className={formStyles.summary}>{form.description}</p>}
               <div className={styles.documentMeta}>{form.academic_year && <span>Năm học: {form.academic_year}</span>}{form.applicable_subject_codes.length > 0 && <span>Đối tượng: {form.applicable_subject_codes.join(", ")}</span>}</div>
               <div className={styles.tags}>{form.tags.map(tag => <Tag key={tag.id}>{tag.name}</Tag>)}</div>
-            </div><Button onClick={() => navigate({ ...filters, page, form: form.id })} aria-label={`Xem chi tiết ${form.code}`}>Chi tiết & tải file</Button>
+            </div><div className={styles.cardActions}><BookmarkButton kind="form" id={form.id} saved={form.is_bookmarked} title={form.title} returnPath={returnPath} /><Button onClick={() => navigate({ ...filters, page, form: form.id })} aria-label={`Xem chi tiết ${form.code}`}>Chi tiết & tải file</Button></div>
           </article>)}
         </div> : <div className={styles.empty}><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={page > 1 ? "Trang này không còn kết quả." : "Chưa có biểu mẫu phù hợp."} /><p>Thử từ khóa khác hoặc bỏ bộ lọc để xem các biểu mẫu đã công bố.</p><Button onClick={() => navigate({})}>Xem tất cả biểu mẫu</Button></div>}
         {!loading && data && (data.meta?.total ?? 0) > 0 && <Pagination className={styles.pagination} current={page} total={data.meta?.total} pageSize={10} showSizeChanger={false} onChange={next => navigate({ ...filters, page: next })} />}

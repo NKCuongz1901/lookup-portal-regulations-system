@@ -49,6 +49,7 @@
 .documentCard { display: flex; align-items: center; gap: 24px; padding: 26px; border: 1px solid #e0e7f0; border-radius: 10px; background: #fff; h3 { margin: 10px 0 7px; font-size: 1.125rem; font-weight: 600; line-height: 1.6; } h3 button { text-align: left; background: transparent; padding: 0; border: 0; font-weight: inherit; color: #203e67; cursor: pointer; } h3 button:hover { color: #2265b5; text-decoration: underline; } p { color: #53657e; margin: 0 0 9px; font-size: .875rem; } }
 .documentIcon { display: grid; place-items: center; height: 52px; width: 48px; border-radius: 10px; background: #ecf2fa; color: #426c9f; font-size: 1.5rem; flex-shrink: 0; align-self: flex-start; }
 .documentInfo { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cardActions { display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; min-width: 150px; }
 .code { color: #65758d; font-size: .875rem; overflow-wrap: anywhere; }
 .documentMeta { display: flex; flex-wrap: wrap; gap: 8px 24px; color: #65758d; font-size: .8125rem; }
 .tags { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -74,4 +75,5 @@
   .filterFooter { align-items: flex-start; flex-direction: column; font-size: 11px; }
   .resultHeading { align-items: flex-start; h2 { font-size: 1.25rem; } }.documentCard { padding: 20px; flex-wrap: wrap; gap: 16px; }.documentIcon { display: none; }.documentInfo { flex-basis: 100%; }.documentCard > :global(.ant-btn) { width: 100%; }
   .filePanel { flex-wrap: wrap; > :global(.ant-btn) { width: 100%; } }
+  .cardActions { width: 100%; flex-direction: row; flex-wrap: wrap; > :global(.ant-btn) { flex: 1; } }
 }

@@ -15,11 +15,10 @@ import common from "./PublicPortal.module.scss";
 import styles from "./PublicLookup.module.scss";
 import DocumentForms from "./DocumentForms";
 import LookupFilterPanel from "./LookupFilterPanel";
+import BookmarkButton from "./BookmarkButton";
+import { readDocumentLookup, validityOptions } from "@/ultis/documentLookup";
 
 const PdfReader = dynamic(() => import("@/Components/PdfReader/PdfReader"), { ssr: false, loading: () => <Skeleton active paragraph={{ rows: 8 }} /> });
-const filterKeys = ["search", "document_type_id", "issuing_unit_id", "tag_id", "academic_year"] as const;
-type FilterValues = Partial<Record<typeof filterKeys[number], string | number>>;
-const positiveId = (value: string | null) => value && /^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value)) ? Number(value) : undefined;
 
 function Failure({ error, retry, returnPath }: { error: PortalApiError; retry: () => void; returnPath: string }) {
   return <Alert role="alert" showIcon type="error" title={error.message} action={error.status === 401
@@ -37,7 +36,7 @@ function PdfPreview({ id, versionId, returnPath, reloadDetail }: { id: number; v
   return data && <PdfReader file={data} onRetry={reload} />;
 }
 
-function Detail({ id, onClose, returnPath, onOpenReplacement }: { id: number; onClose: () => void; returnPath: string; onOpenReplacement: (id: number) => void }) {
+export function PublicDocumentDetail({ id, onClose, returnPath, onOpenReplacement, onBookmarkChange }: { id: number; onClose: () => void; returnPath: string; onOpenReplacement: (id: number) => void; onBookmarkChange?: (saved: boolean) => void }) {
   const loader = useCallback((signal: AbortSignal) => getPortalDocument(id, signal), [id]);
   const { data, loading, error, reload } = usePortalResource(loader);
   const [downloading, setDownloading] = useState(false);
@@ -64,6 +63,7 @@ function Detail({ id, onClose, returnPath, onOpenReplacement }: { id: number; on
   return <Drawer title="Chi tiết văn bản" open onClose={onClose} size={1040} styles={{ wrapper: { maxWidth: "100vw" } }}>
     {loading ? <Skeleton active paragraph={{ rows: 10 }} /> : error ? <Failure error={error} retry={reload} returnPath={returnPath} /> : doc && <article className={styles.detail}>
       <Space wrap><Tag color="blue">{doc.document_type?.name || "Văn bản"}</Tag><ValidityTag validity={doc.validity} /></Space><h2>{doc.title}</h2><p className={styles.code}>Số / ký hiệu: {doc.code}</p>
+      <BookmarkButton kind="document" id={doc.id} saved={doc.is_bookmarked} title={doc.title} returnPath={returnPath} onChange={onBookmarkChange} />
       <ValidityNotice validity={doc.validity} effectiveFrom={doc.effective_from} effectiveUntil={doc.effective_until} onOpenReplacement={onOpenReplacement} />
       <section className={styles.filePanel} aria-label="File văn bản hiện hành"><FileTextOutlined /><div><h3>File văn bản · Phiên bản {version?.version_number ?? "—"}</h3>
         <p>{version?.file.original_name || "Văn bản chưa có file khả dụng."}</p>
@@ -97,17 +97,8 @@ export default function PublicLookup() {
   const [filterResetKey, setFilterResetKey] = useState(0);
   const searchParams = useSearchParams();
   const router = useRouter();
-  const selectedId = positiveId(searchParams.get("document"));
-  const page = Math.min(positiveId(searchParams.get("page")) ?? 1, 1000000);
-  const filters: FilterValues = {};
-  for (const key of filterKeys) {
-    const value = searchParams.get(key);
-    if (!value) continue;
-    filters[key] = key.endsWith("_id") ? positiveId(value) : value.slice(0, key === "search" ? 200 : 30);
-  }
-  const listParams = new URLSearchParams({ page: String(page), itemsPerPage: "10" });
-  for (const key of filterKeys) if (filters[key]) listParams.set(key, String(filters[key]));
-  const query = listParams.toString();
+  const { filters, page, selectedId, query: rawQuery } = readDocumentLookup(new URLSearchParams(searchParams));
+  const query = `${rawQuery}`;
   const returnPath = `/tra-cuu${searchParams.size ? `?${searchParams}` : ""}`;
   const loader = useCallback((signal: AbortSignal) => listPortalDocuments(query, signal), [query]);
   const { data, loading, error, reload } = usePortalResource(loader);
@@ -127,17 +118,19 @@ export default function PublicLookup() {
       }}>
       <Form key={`${filterResetKey}-${JSON.stringify(filters)}`} layout="vertical" initialValues={filters} onFinish={values => navigate(values)}>
         <div className={styles.searchRow}><Form.Item name="search" label="Từ khóa tìm kiếm"><Input allowClear prefix={<SearchOutlined />} placeholder="Tên, số / ký hiệu hoặc nội dung văn bản…" maxLength={200} /></Form.Item><Button type="primary" htmlType="submit" icon={<SearchOutlined />}>Tìm kiếm</Button></div>
-        <div className={styles.filters}>
+        <div className={`${styles.filters} ${styles.formFilters}`}>
           <Form.Item name="document_type_id" label="Loại văn bản"><Select allowClear showSearch={{ optionFilterProp: "label" }} placeholder="Tất cả loại" options={selectOptions(options.data?.data.document_types)} loading={options.loading} /></Form.Item>
           <Form.Item name="issuing_unit_id" label="Đơn vị ban hành"><Select allowClear showSearch={{ optionFilterProp: "label" }} placeholder="Tất cả đơn vị" options={selectOptions(options.data?.data.issuing_units)} loading={options.loading} /></Form.Item>
           <Form.Item name="academic_year" label="Năm học"><Select allowClear placeholder="Tất cả năm học" options={options.data?.data.academic_years.map(year => ({ value: year, label: year }))} loading={options.loading} /></Form.Item>
           <Form.Item name="tag_id" label="Chủ đề / thẻ"><Select allowClear showSearch={{ optionFilterProp: "label" }} placeholder="Tất cả chủ đề" options={selectOptions(options.data?.data.tags)} loading={options.loading} /></Form.Item>
+          <Form.Item name="subject_code" label="Đối tượng áp dụng"><Select allowClear showSearch={{ optionFilterProp: "label" }} placeholder="Tất cả đối tượng" options={options.data?.data.subject_codes?.map(value => ({ value, label: value }))} loading={options.loading} /></Form.Item>
+          <Form.Item name="validity_status" label="Trạng thái hiệu lực"><Select allowClear placeholder="Tất cả trạng thái" options={validityOptions} /></Form.Item>
         </div>
       </Form>
       </LookupFilterPanel>
       {options.error && <Failure error={options.error} retry={options.reload} returnPath={returnPath} />}
       <section aria-label="Kết quả tra cứu" aria-busy={loading} className={styles.results}>
-        <div className={styles.resultHeading}><div><h2>Kết quả tra cứu</h2><p aria-live="polite">{loading ? "Đang tải văn bản…" : data ? `${data.meta?.total ?? 0} văn bản · Ngày ban hành mới nhất trước` : "Chưa tải được kết quả"}</p></div><Button icon={<ReloadOutlined />} onClick={reload} loading={loading}>Làm mới</Button></div>
+        <div className={styles.resultHeading}><div><h2>Kết quả tra cứu</h2><p aria-live="polite">{loading ? "Đang tải văn bản…" : data ? `${data.meta?.total ?? 0} văn bản · Ngày ban hành mới nhất trước` : "Chưa tải được kết quả"}</p></div><Space wrap><Link href="/tai-lieu-da-luu">Tài liệu đã lưu</Link><Button icon={<ReloadOutlined />} onClick={() => { reload(); options.reload(); }} loading={loading}>Làm mới</Button></Space></div>
         {loading ? <Skeleton active paragraph={{ rows: 8 }} /> : error ? <Failure error={error} retry={reload} returnPath={returnPath} /> : data?.data.length ? <div className={styles.documentList}>
           {data.data.map(doc => <article className={styles.documentCard} key={doc.id}>
             <span className={styles.documentIcon}><FileTextOutlined /></span><div className={styles.documentInfo}><Space wrap><Tag color="blue">{doc.document_type?.name || "Văn bản"}</Tag><span className={styles.code}>{doc.code}</span><ValidityTag validity={doc.validity} /></Space>
@@ -150,12 +143,12 @@ export default function PublicLookup() {
                   <p>{snippet.text}</p>
                 </li>)}
               </ul>}
-            </div><Button onClick={() => navigate({ ...filters, page, document: doc.id })} aria-label={`Xem chi tiết ${doc.code}`}>Chi tiết</Button>
+            </div><div className={styles.cardActions}><BookmarkButton kind="document" id={doc.id} saved={doc.is_bookmarked} title={doc.title} returnPath={returnPath} /><Button onClick={() => navigate({ ...filters, page, document: doc.id })} aria-label={`Xem chi tiết ${doc.code}`}>Chi tiết</Button></div>
           </article>)}
         </div> : <div className={styles.empty}><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={page > 1 ? "Trang này không còn kết quả." : "Chưa có văn bản phù hợp."} /><p>Thử từ khóa khác hoặc xóa bộ lọc để xem các văn bản đã công bố.</p><Button onClick={() => navigate({})}>Xem tất cả văn bản</Button></div>}
         {!loading && data && (data.meta?.total ?? 0) > 0 && <Pagination className={styles.pagination} current={page} total={data.meta?.total} pageSize={10} showSizeChanger={false} onChange={next => navigate({ ...filters, page: next })} />}
       </section>
     </div>
-    {selectedId && <Detail key={selectedId} id={selectedId} onOpenReplacement={id => navigate({ ...filters, page, document: id })} onClose={() => navigate({ ...filters, page })} returnPath={returnPath} />}
+    {selectedId && <PublicDocumentDetail key={selectedId} id={selectedId} onOpenReplacement={id => navigate({ ...filters, page, document: id })} onClose={() => navigate({ ...filters, page })} returnPath={returnPath} />}
   </main>;
 }

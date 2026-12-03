@@ -50,6 +50,7 @@ export interface PortalForm {
   id: number; code: string; title: string; description: string | null;
   procedure_group: PortalLookup | null; issuing_unit: PortalLookup | null;
   academic_year: string | null; applicable_subject_codes: string[]; tags: PortalLookup[];
+  is_bookmarked?: boolean;
 }
 export interface PortalFormDetail extends PortalForm {
   instructions: string | null; published_at: string | null;

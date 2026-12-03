@@ -6,6 +6,7 @@ import { useState } from "react";
 import { App, Button, ConfigProvider, Drawer, Dropdown } from "antd";
 import { ArrowUpOutlined, BookOutlined, DownOutlined, EnvironmentOutlined, GlobalOutlined, LoginOutlined, LogoutOutlined, MailOutlined, MenuOutlined, UserOutlined } from "@ant-design/icons";
 import { PortalAuthProvider, usePortalAuth } from "@/context/PortalAuthContext";
+import { BookmarkProvider } from "@/context/BookmarkContext";
 import { portalLinks } from "./content";
 import styles from "./PublicPortal.module.scss";
 
@@ -27,6 +28,7 @@ function Header() {
   }
   const navigation = (mobile = false) => <nav aria-label={mobile ? "Điều hướng trên điện thoại" : "Điều hướng chính"} className={mobile ? styles.mobileNav : styles.navigation}>
     {portalLinks.map(link => <Link key={link.href} href={link.href} aria-current={path === link.href ? "page" : undefined} onClick={() => setMenuOpen(false)}>{link.label}</Link>)}
+    {mobile && user && <Link href="/tai-lieu-da-luu" onClick={() => setMenuOpen(false)}>Tài liệu đã lưu</Link>}
   </nav>;
   return <header className={styles.header}>
     <div className={styles.utility}><div className={styles.container}>
@@ -36,7 +38,10 @@ function Header() {
     <div className={`${styles.container} ${styles.headerMain}`}>
       <DauBrand />{navigation()}
       <div className={styles.headerActions}>
-        {user ? <Dropdown menu={{ items: [{ key: "signout", label: "Đăng xuất", icon: <LogoutOutlined />, onClick: logout }] }} trigger={["click"]}>
+        {user ? <Dropdown menu={{ items: [
+          { key: "bookmarks", label: <Link href="/tai-lieu-da-luu">Tài liệu đã lưu</Link>, icon: <BookOutlined /> },
+          { key: "signout", label: "Đăng xuất", icon: <LogoutOutlined />, onClick: logout },
+        ] }} trigger={["click"]}>
           <Button className={styles.accountButton} icon={<UserOutlined />} aria-label={`Tài khoản ${user.full_name}`}><span className={styles.accountName}>{user.full_name}</span><DownOutlined /></Button>
         </Dropdown> : <Link className={styles.loginLink} href="/dang-nhap" aria-label="Đăng nhập sinh viên"><UserOutlined /><span>Đăng nhập</span><span aria-hidden="true">↗</span></Link>}
         <Button className={styles.menuButton} type="text" aria-label="Mở menu" icon={<MenuOutlined />} onClick={() => setMenuOpen(true)} />
@@ -62,9 +67,9 @@ function Footer() {
 
 export default function PublicShell({ children }: { children: React.ReactNode }) {
   return <ConfigProvider theme={{ token: { colorPrimary: "#214c87", colorText: "#182d4d", borderRadius: 10, controlHeight: 44 } }}>
-    <PortalAuthProvider><div className={styles.shell} id="dau-trang">
+    <PortalAuthProvider><BookmarkProvider><div className={styles.shell} id="dau-trang">
       <a className={styles.skipLink} href="#noi-dung">Chuyển đến nội dung chính</a>
       <Header />{children}<Footer />
-    </div></PortalAuthProvider>
+    </div></BookmarkProvider></PortalAuthProvider>
   </ConfigProvider>;
 }

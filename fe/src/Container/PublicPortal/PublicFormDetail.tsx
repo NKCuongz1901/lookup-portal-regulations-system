@@ -12,8 +12,9 @@ import { ValidityNotice } from "@/Components/DocumentValidity/DocumentValidity";
 import PortalFailure from "./PortalFailure";
 import styles from "./PublicLookup.module.scss";
 import forms from "./PublicForms.module.scss";
+import BookmarkButton from "./BookmarkButton";
 
-export default function PublicFormDetail({ id, onClose, returnPath }: { id: number; onClose: () => void; returnPath: string }) {
+export default function PublicFormDetail({ id, onClose, returnPath, onBookmarkChange }: { id: number; onClose: () => void; returnPath: string; onBookmarkChange?: (saved: boolean) => void }) {
   const router = useRouter();
   const loader = useCallback((signal: AbortSignal) => getPortalForm(id, signal), [id]);
   const { data, loading, error, reload } = usePortalResource(loader);
@@ -35,7 +36,7 @@ export default function PublicFormDetail({ id, onClose, returnPath }: { id: numb
     {loading ? <Skeleton active paragraph={{ rows: 9 }} /> : error ? <PortalFailure error={error} retry={reload} returnPath={returnPath} /> : form && <article className={styles.detail}>
       <Space wrap><Tag color="blue">{form.procedure_group?.name || "Biểu mẫu"}</Tag><span className={styles.code}>{form.code}</span></Space>
       <h2>{form.title}</h2>
-      <Button icon={<ReloadOutlined />} onClick={() => { setDownloadError(undefined); reload(); }}>Làm mới thông tin</Button>
+      <Space wrap><BookmarkButton kind="form" id={form.id} saved={form.is_bookmarked} title={form.title} returnPath={returnPath} onChange={onBookmarkChange} /><Button icon={<ReloadOutlined />} onClick={() => { setDownloadError(undefined); reload(); }}>Làm mới thông tin</Button></Space>
       <section className={styles.filePanel} aria-label="File biểu mẫu hiện hành"><FileTextOutlined /><div><h3>{version ? `Phiên bản ${version.version_number}` : "Chưa có file"}</h3><p>{version?.file.original_name || "Vui lòng liên hệ đơn vị phụ trách."}</p>
         {version && <span>{version.file.mime_type === "application/pdf" ? "PDF" : "DOCX"} · {(version.file.size_bytes / 1024).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} KB</span>}</div>
         <Button type="primary" icon={<DownloadOutlined />} disabled={!version} loading={downloading} onClick={download}>Tải biểu mẫu</Button>
