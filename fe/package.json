@@ -24,6 +24,8 @@
     "test:issuing-units": "node --test tests/issuing-units.test.mjs",
     "test:tags": "node --test tests/tags.test.mjs",
     "test:forms": "node --test tests/forms.test.mjs",
+    "test:bookmarks": "node --test tests/bookmarks.test.mjs",
+    "test:bookmarks-flow": "node --test tests/bookmarks-flow.integration.mjs",
     "test:forms-flow": "node --test tests/forms-flow.integration.mjs",
     "test:documents": "node --test tests/document-download.test.mjs tests/document-upload.test.mjs tests/document-edit.test.mjs tests/document-delete.test.mjs tests/document-types.test.mjs tests/issuing-units.test.mjs tests/tags.test.mjs"
   },
