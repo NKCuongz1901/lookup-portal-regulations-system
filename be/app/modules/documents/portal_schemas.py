@@ -4,8 +4,8 @@ from datetime import date, datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.schemas import PaginationQuery, RequestSchema
-from app.modules.documents.schemas import AcademicYear, RecordId
-from app.modules.documents.validity import ValidityResponse
+from app.modules.documents.schemas import AcademicYear, RecordId, SubjectCode
+from app.modules.documents.validity import ValidityResponse, ValidityStatus
 
 
 class PortalDocumentFilter(PaginationQuery):
@@ -14,6 +14,8 @@ class PortalDocumentFilter(PaginationQuery):
     issuing_unit_id: RecordId | None = None
     tag_id: RecordId | None = None
     academic_year: AcademicYear | None = None
+    subject_code: SubjectCode | None = None
+    validity_status: ValidityStatus | None = None
 
 
 class PortalLookup(BaseModel):
@@ -42,6 +44,7 @@ class PortalDocumentItem(BaseModel):
     academic_year: str | None
     match_snippets: list[PortalMatchSnippet] = Field(default_factory=list)
     validity: ValidityResponse | None = None
+    is_bookmarked: bool = False
 
 
 class PortalFile(BaseModel):
@@ -70,6 +73,7 @@ class PortalFilterOptions(BaseModel):
     issuing_units: list[PortalLookup]
     tags: list[PortalLookup]
     academic_years: list[str]
+    subject_codes: list[str] = Field(default_factory=list)
 
 
 class NoQuery(RequestSchema):

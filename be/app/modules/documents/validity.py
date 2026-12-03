@@ -9,7 +9,7 @@ from typing import Literal
 from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import and_, case, select
 from sqlalchemy.orm import Session
 
 from app.modules.documents.enums import DocumentPublicationStatus, DocumentRelationType
@@ -52,11 +52,28 @@ def calculate_status(start: date | None, end: date | None, today: date,
     return "unknown"
 
 
-def serialize_documents(db: Session, documents: list[Document], schema, *, portal=False):
+def status_expression(today: date):
+    """SQL equivalent of calculate_status, applied before counting/pagination."""
+    relation = select(DocumentRelation.effective_on).where(
+        DocumentRelation.source_document_id == Document.id,
+        DocumentRelation.relation_type == DocumentRelationType.REPLACED_BY,
+    ).correlate(Document)
+    replacement_on = relation.scalar_subquery()
+    return case(
+        (replacement_on <= today, "replaced"),
+        (Document.effective_until < today, "expired"),
+        (and_(relation.exists(), replacement_on.is_(None)), "unknown"),
+        (Document.effective_from > today, "not_yet_effective"),
+        (Document.effective_from.is_not(None), "effective"),
+        else_="unknown",
+    )
+
+
+def serialize_documents(db: Session, documents: list[Document], schema, *, portal=False, checked_on=None):
     """Two-column batched query avoids lazy-loading one relationship per result."""
     if not documents:
         return []
-    today = vietnam_today()
+    today = checked_on or vietnam_today()
     relations = {
         relation.source_document_id: (relation, target)
         for relation, target in db.execute(

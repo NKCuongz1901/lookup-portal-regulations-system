@@ -3,8 +3,8 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.modules.document_metadata.models import DocumentType, IssuingUnit, Tag
-from app.modules.documents import repository, services
-from app.modules.documents.validity import serialize_documents
+from app.modules.documents import repository, services, validity
+from app.modules.documents.validity import serialize_documents, status_expression
 from app.modules.documents.enums import DocumentPublicationStatus
 from app.modules.documents.models import Document, DocumentSegment, DocumentTag, DocumentVersion
 from app.modules.documents.portal_schemas import (
@@ -102,6 +102,7 @@ def _match_snippets(
 
 def list_documents(db: Session, filters: PortalDocumentFilter) -> tuple[list[PortalDocumentItem], int]:
     conditions = list(visible_conditions())
+    today = validity.vietnam_today()
     term = _search_term(filters.search)
     if term:
         conditions.append(or_(
@@ -115,12 +116,16 @@ def list_documents(db: Session, filters: PortalDocumentFilter) -> tuple[list[Por
             conditions.append(getattr(Document, field) == value)
     if filters.tag_id is not None:
         conditions.append(Document.document_tags.any(DocumentTag.tag_id == filters.tag_id))
+    if filters.subject_code is not None:
+        conditions.append(Document.applicable_subject_codes.contains([filters.subject_code]))
+    if filters.validity_status is not None:
+        conditions.append(status_expression(today) == filters.validity_status)
     total = db.scalar(select(func.count()).select_from(Document).where(*conditions)) or 0
     query = repository.document_query().where(*conditions).order_by(
         Document.issue_date.desc().nullslast(), Document.id.desc(),
     ).offset((filters.page - 1) * filters.itemsPerPage).limit(filters.itemsPerPage)
     documents = list(db.scalars(query))
-    items = serialize_documents(db, documents, PortalDocumentItem, portal=True)
+    items = serialize_documents(db, documents, PortalDocumentItem, portal=True, checked_on=today)
     if term:
         snippets = _match_snippets(db, [item.id for item in items], term)
         for item in items:
@@ -154,8 +159,10 @@ def filter_options(db: Session):
     years = db.scalars(select(Document.academic_year).where(
         *visible_conditions(), Document.academic_year.is_not(None), Document.academic_year != "",
     ).distinct().order_by(Document.academic_year.desc()))
+    subject_lists = db.scalars(select(Document.applicable_subject_codes).where(*visible_conditions()).distinct())
     return PortalFilterOptions(
         document_types=options(DocumentType, Document.document_type_id),
         issuing_units=options(IssuingUnit, Document.issuing_unit_id),
         tags=[PortalLookup.model_validate(tag) for tag in tags], academic_years=list(years),
+        subject_codes=sorted({subject for subjects in subject_lists for subject in subjects}),
     )
