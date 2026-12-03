@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.responses import ApiResponse, paginate, success
 from app.modules.auth.dependencies import require_roles
+from app.modules.bookmarks.state import mark_bookmarks
 from app.modules.documents import portal_service
 from app.modules.documents.portal_schemas import (
     NoQuery, PortalDocumentDetail, PortalDocumentFilter, PortalDocumentItem, PortalFilterOptions,
@@ -27,6 +28,7 @@ DocumentId = Annotated[int, Path(gt=0, le=9223372036854775807)]
 @router.get("", response_model=ApiResponse[list[PortalDocumentItem]])
 def list_documents(filters: Annotated[PortalDocumentFilter, Query()], db: DB, actor: Reader):
     documents, total = portal_service.list_documents(db, filters)
+    mark_bookmarks(db, actor.id, "document", documents)
     return success(data=documents, meta=paginate(filters.page, filters.itemsPerPage, total))
 
 
@@ -37,7 +39,9 @@ def filters(query: Annotated[NoQuery, Query()], db: DB, actor: Reader):
 
 @router.get("/{document_id}", response_model=ApiResponse[PortalDocumentDetail])
 def detail(document_id: DocumentId, query: Annotated[NoQuery, Query()], db: DB, actor: Reader):
-    return success(data=portal_service.detail(db, document_id))
+    item = portal_service.detail(db, document_id)
+    mark_bookmarks(db, actor.id, "document", [item])
+    return success(data=item)
 
 
 @router.get("/{document_id}/download-url", response_model=ApiResponse[DocumentDownloadResponse])

@@ -156,6 +156,7 @@ class PortalFormItem(BaseModel):
     academic_year: str | None
     applicable_subject_codes: list[str]
     tags: list[PortalLookup]
+    is_bookmarked: bool = False
 
 
 class PortalFormVersion(BaseModel):

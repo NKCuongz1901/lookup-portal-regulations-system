@@ -339,12 +339,19 @@ def test_form_migration_roundtrip_preserves_existing_document_data(db, catalog):
     document_ids = set(db.scalars(select(Document.id)))
     config = Config()
     config.set_main_option("script_location", str(Path(__file__).resolve().parents[2] / "alembic"))
-    migration = ScriptDirectory.from_config(config).get_revision("e3f72a1c940b").module
+    scripts = ScriptDirectory.from_config(config)
+    migration = scripts.get_revision("e3f72a1c940b").module
+    descendants = list(scripts.iterate_revisions("head", "e3f72a1c940b"))
     connection = db.connection()
     with Operations.context(MigrationContext.configure(connection)):
+        # Roll back dependent migrations first, as Alembic does in production.
+        for revision in descendants:
+            revision.module.downgrade()
         migration.downgrade()
         assert "forms" not in inspect(connection).get_table_names()
         assert set(connection.scalars(select(Document.id))) == document_ids
         migration.upgrade()
+        for revision in reversed(descendants):
+            revision.module.upgrade()
     assert db.scalar(select(func.count()).select_from(Form)) == 0
     assert set(connection.scalars(select(Document.id))) == document_ids

@@ -15,12 +15,14 @@ from app.modules.documents.registry import (
 )
 from app.modules.roles.models import Role
 from app.modules.users.models import User
+from app.modules.bookmarks.models import Bookmark
 from app.modules.extractions.models import ExtractionRun, ExtractedField, FieldEvidence, FieldReview
 from app.modules.forms.models import (
     Form, FormVersion, FormDocumentLink, FormTag, FormEvent, ProcedureGroup,
 )
 
 __all__ = [
+    "Bookmark",
     "User",
     "Role",
     "UserRole",
