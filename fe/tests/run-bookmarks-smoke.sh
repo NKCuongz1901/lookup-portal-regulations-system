@@ -1,5 +1,5 @@
 #!/bin/bash
-# Node 22+, and a production build in .next-bookmarks are required.
+# Node 22+, and a production build in TEST_NEXT_DIST_DIR (default .next-bookmarks) are required.
 # All test data lives in a disposable PostgreSQL cluster; no application data is changed.
 set -eu
 cd "$(dirname "$0")/../../be"
@@ -20,10 +20,11 @@ trap 'exit 1' INT TERM
 export TEST_DATABASE_URL="postgresql+psycopg://bookmark_test@/bookmark_test?host=$bookmark_smoke_root&port=55447"
 .venv/bin/python -m pytest tests -q --tb=short
 export DATABASE_HOST="$bookmark_smoke_root" DATABASE_PORT=55447 DATABASE_USERNAME=bookmark_test DATABASE_PASSWORD='' DATABASE_NAME=bookmark_test FORM_MANAGEMENT_SMOKE=1
+export STUDENT_EXTRACTION_SMOKE=1 STUDENT_EXTRACTION_PDF_PATH="$bookmark_smoke_root/student-source.pdf"
 .venv/bin/python ../fe/tests/serve_backend.py > "$bookmark_smoke_root/api.log" 2>&1 &
 bookmark_api_pid=$!
 cd ../fe
-NEXT_DIST_DIR=.next-bookmarks BACKEND_API_URL=http://127.0.0.1:8001/api/v1 node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3100 > "$bookmark_smoke_root/fe.log" 2>&1 &
+NEXT_DIST_DIR=${TEST_NEXT_DIST_DIR:-.next-bookmarks} BACKEND_API_URL=http://127.0.0.1:8001/api/v1 NODE_OPTIONS="--import=./tests/helpers/mock-student-pdf.mjs" node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3100 > "$bookmark_smoke_root/fe.log" 2>&1 &
 bookmark_fe_pid=$!
 node --input-type=module - <<'JS'
 for (const url of ['http://127.0.0.1:8001/health', 'http://127.0.0.1:3100/api/public/auth/session']) {
@@ -35,7 +36,7 @@ for (const url of ['http://127.0.0.1:8001/health', 'http://127.0.0.1:3100/api/pu
   if (!ready) throw new Error(`Test server did not start: ${url}`);
 }
 JS
-if node --test tests/*.test.mjs tests/bookmarks-flow.integration.mjs tests/forms-flow.integration.mjs > "$bookmark_smoke_root/tests.log" 2>&1; then
+if node --test tests/*.test.mjs tests/bookmarks-flow.integration.mjs tests/forms-flow.integration.mjs tests/portal-extractions-flow.integration.mjs > "$bookmark_smoke_root/tests.log" 2>&1; then
   tail -n 12 "$bookmark_smoke_root/tests.log"
 else
   cat "$bookmark_smoke_root/tests.log"

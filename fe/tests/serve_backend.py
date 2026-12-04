@@ -85,6 +85,9 @@ def main():
                 if os.environ.get("FORM_MANAGEMENT_SMOKE") == "1":
                     from form_smoke_fixture import seed_forms
                     seed_forms(db, users[0], unit)
+                if os.environ.get("STUDENT_EXTRACTION_SMOKE") == "1":
+                    from student_extraction_smoke_fixture import seed_student_extraction
+                    seed_student_extraction(db, users[0])
                 if os.environ.get("EXTRACTION_REVIEW_SMOKE") == "1":
                     import json
                     from app.models import DocumentVersion, StoredFile
