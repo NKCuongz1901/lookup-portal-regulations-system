@@ -17,6 +17,9 @@ import DocumentForms from "./DocumentForms";
 import LookupFilterPanel from "./LookupFilterPanel";
 import BookmarkButton from "./BookmarkButton";
 import { readDocumentLookup, validityOptions } from "@/ultis/documentLookup";
+import StudentExtractionResults from "./StudentExtractionResults";
+import type { PortalConfirmedField, PortalEvidence, PortalEvidenceSelection } from "@/interface/Extraction/PortalExtraction.interface";
+import extractionStyles from "./StudentExtractionResults.module.scss";
 
 const PdfReader = dynamic(() => import("@/Components/PdfReader/PdfReader"), { ssr: false, loading: () => <Skeleton active paragraph={{ rows: 8 }} /> });
 
@@ -26,14 +29,21 @@ function Failure({ error, retry, returnPath }: { error: PortalApiError; retry: (
     : <Button onClick={retry}>Thử lại</Button>} />;
 }
 
-function PdfPreview({ id, versionId, returnPath, reloadDetail }: { id: number; versionId: number; returnPath: string; reloadDetail: () => void }) {
+function PdfPreview({ id, versionId, returnPath, reloadDetail, selection, onBack }: { id: number; versionId: number; returnPath: string; reloadDetail: () => void; selection?: PortalEvidenceSelection; onBack: () => void }) {
   const loader = useCallback((signal: AbortSignal) => getPortalPdf(id, versionId, signal), [id, versionId]);
   const { data, loading, error, reload } = usePortalResource(loader);
   if (loading) return <div className={styles.previewLoading} role="status"><Spin /><span>Đang tải PDF…</span></div>;
   if (error) return [404, 409, 415].includes(error.status)
     ? <Alert role="alert" showIcon type="warning" title={error.message} action={<Button onClick={reloadDetail}>Cập nhật văn bản</Button>} />
     : <Failure error={error} retry={reload} returnPath={returnPath} />;
-  return data && <PdfReader file={data} onRetry={reload} />;
+  return data && <>
+    {selection && <section className={extractionStyles.selectedSource} aria-label="Bằng chứng đang đối chiếu">
+      <Space wrap><Tag color="green">Thông tin đã xác nhận</Tag><Tag>Trang {selection.evidence.page_number}</Tag><span>{selection.evidence.section_title || "Văn bản gốc"}</span></Space>
+      <p>{selection.field.value}</p><blockquote>{selection.evidence.quote}</blockquote>
+      <Button onClick={onBack}>Quay lại thông tin đã xác nhận</Button>
+    </section>}
+    <PdfReader file={data} initialPage={selection?.evidence.page_number ?? 1} navigationKey={selection?.navigationKey} onRetry={reload} />
+  </>;
 }
 
 export function PublicDocumentDetail({ id, onClose, returnPath, onOpenReplacement, onBookmarkChange }: { id: number; onClose: () => void; returnPath: string; onOpenReplacement: (id: number) => void; onBookmarkChange?: (saved: boolean) => void }) {
@@ -41,6 +51,7 @@ export function PublicDocumentDetail({ id, onClose, returnPath, onOpenReplacemen
   const { data, loading, error, reload } = usePortalResource(loader);
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState<PortalApiError>();
+  const [view, setView] = useState<{ versionId: number | null; tab: string; selection?: PortalEvidenceSelection; sequence: number }>();
   const downloadRequest = useRef<AbortController | null>(null);
   useEffect(() => () => downloadRequest.current?.abort(), []);
   async function download() {
@@ -59,7 +70,20 @@ export function PublicDocumentDetail({ id, onClose, returnPath, onOpenReplacemen
   }
   const doc = data?.data;
   const version = doc?.current_version;
+  const versionId = version?.id ?? null;
   const isPdf = version?.file.mime_type === "application/pdf";
+  const activeTab = view?.versionId === versionId ? view.tab : "confirmed";
+  const selection = view?.versionId === versionId ? view.selection : undefined;
+  function changeTab(tab: string) {
+    setView(current => ({ versionId, tab, sequence: current?.sequence ?? 0 }));
+  }
+  function openEvidence(field: PortalConfirmedField, evidence: PortalEvidence) {
+    if (!isPdf || versionId === null || evidence.page_number === null) return;
+    setView(current => {
+      const sequence = (current?.sequence ?? 0) + 1;
+      return { versionId, tab: "pdf", sequence, selection: { versionId, field, evidence, navigationKey: sequence } };
+    });
+  }
   return <Drawer title="Chi tiết văn bản" open onClose={onClose} size={1040} styles={{ wrapper: { maxWidth: "100vw" } }}>
     {loading ? <Skeleton active paragraph={{ rows: 10 }} /> : error ? <Failure error={error} retry={reload} returnPath={returnPath} /> : doc && <article className={styles.detail}>
       <Space wrap><Tag color="blue">{doc.document_type?.name || "Văn bản"}</Tag><ValidityTag validity={doc.validity} /></Space><h2>{doc.title}</h2><p className={styles.code}>Số / ký hiệu: {doc.code}</p>
@@ -70,10 +94,11 @@ export function PublicDocumentDetail({ id, onClose, returnPath, onOpenReplacemen
         {version && <span>{isPdf ? "PDF" : "DOCX"} · {(version.file.size_bytes / 1024 / 1024).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} MB</span>}
       </div><Button type="primary" icon={<DownloadOutlined />} loading={downloading} disabled={!version} onClick={() => void download()}>Tải file</Button></section>
       {downloadError && <Failure error={downloadError} retry={() => void download()} returnPath={returnPath} />}
-      <Tabs key={version?.id ?? "no-file"} defaultActiveKey={isPdf ? "pdf" : "info"} destroyOnHidden items={[
+      <Tabs key={version?.id ?? "no-file"} activeKey={activeTab} onChange={changeTab} destroyOnHidden items={[
+        { key: "confirmed", label: "Thông tin đã xác nhận", children: <StudentExtractionResults documentId={id} versionId={versionId} isPdf={isPdf} returnPath={returnPath} reloadDetail={reload} onOpenEvidence={openEvidence} /> },
         { key: "forms", label: "Biểu mẫu liên quan", children: <DocumentForms documentId={id} returnPath={returnPath} /> },
         { key: "pdf", label: "Xem PDF", children: isPdf && version
-          ? <PdfPreview id={id} versionId={version.id} returnPath={returnPath} reloadDetail={reload} />
+          ? <PdfPreview id={id} versionId={version.id} returnPath={returnPath} reloadDetail={reload} selection={selection} onBack={() => changeTab("confirmed")} />
           : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={version ? "File này chưa hỗ trợ xem trực tiếp. Chọn Tải file để đọc trên thiết bị của bạn." : "Văn bản chưa có file để xem."} /> },
         { key: "info", label: "Thông tin văn bản", children: <>
           {doc.description && <p className={styles.description}>{doc.description}</p>}

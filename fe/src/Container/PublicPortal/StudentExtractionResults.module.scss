@@ -1,0 +1,16 @@
+.results { padding-block: 12px; }
+.heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 24px; h3 { font-size: 17px; margin: 0 0 8px; color: #1c385d; } h3 :global(.anticon) { color: #298562; margin-right: 6px; } p { margin: 0; color: #64748b; font-size: 13px; line-height: 1.7; } }
+.groups { display: grid; gap: 20px; }
+.group { border: 1px solid #dfe7f1; border-radius: 12px; overflow: hidden; background: #fff; }
+.groupHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; background: #f3f7fc; border-bottom: 1px solid #e5edf6; h4 { margin: 0; font-size: 16px; color: #214c87; } h4 :global(.anticon) { margin-right: 8px; } :global(.ant-tag) { margin: 0; } }
+.items { list-style: none; margin: 0; padding: 0; }
+.item { padding: 20px; + .item { border-top: 1px solid #e5edf6; } }
+.value { margin: 0 0 10px; color: #193654; font-size: 16px; font-weight: 500; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.reviewed { color: #3c7b64; font-size: 12px; }
+.evidences { display: grid; gap: 12px; margin-top: 16px; }
+.evidence { background: #f8fafc; border: 1px solid #e8edf3; border-radius: 8px; padding: 14px 16px; strong { color: #5a6f89; font-size: 13px; font-weight: 500; } blockquote { margin: 12px 0; padding-left: 14px; border-left: 3px solid #b7cce6; color: #425874; font-size: 14px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; } }
+.hint, .emptyGroup { color: #718096; font-size: 13px; line-height: 1.7; }
+.hint { margin: 8px 0 0; }
+.emptyGroup { margin: 0; padding: 20px; }
+.selectedSource { margin: 12px 0 20px; padding: 18px 20px; background: #f2f7fc; border: 1px solid #dce7f3; border-radius: 10px; p, blockquote { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.75; } p { margin: 12px 0 8px; } blockquote { margin: 12px 0; padding-left: 14px; border-left: 3px solid #7ba3d0; color: #526680; font-size: 14px; } }
+@media (max-width: 600px) { .heading { flex-wrap: wrap; } .groupHeading, .item { padding: 16px; } .evidence { padding: 12px; } .selectedSource { padding: 16px; } }

@@ -6,7 +6,7 @@ import { clearPortalSession, PORTAL_SESSION_COOKIE } from "@/ultis/portalSession
 // Student BFF is intentionally read-only and cannot forward management routes.
 export async function GET(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const path = (await context.params).path.join("/");
-  if (!/^(?:(?:documents|forms)(?:\/filters|\/[1-9]\d*(?:\/download-url)?)?|documents\/[1-9]\d*\/forms)$/.test(path)) return apiError(404, "Không tìm thấy dữ liệu.");
+  if (!/^(?:(?:documents|forms)(?:\/filters|\/[1-9]\d*(?:\/download-url)?)?|documents\/[1-9]\d*\/(?:forms|extraction-results))$/.test(path)) return apiError(404, "Không tìm thấy dữ liệu.");
   const token = (await cookies()).get(PORTAL_SESSION_COOKIE)?.value;
   if (!token) return apiError(401, "Vui lòng đăng nhập để tra cứu tài liệu.");
   try {
