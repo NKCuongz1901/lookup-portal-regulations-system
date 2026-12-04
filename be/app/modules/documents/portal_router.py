@@ -13,6 +13,8 @@ from app.modules.documents.portal_schemas import (
 )
 from app.modules.documents.schemas import DocumentDownloadResponse
 from app.modules.users.models import User
+from app.modules.extractions.portal_schemas import PortalExtractionResults
+from app.modules.extractions.portal_service import confirmed_results
 
 
 def private_response(response: Response):
@@ -47,3 +49,8 @@ def detail(document_id: DocumentId, query: Annotated[NoQuery, Query()], db: DB, 
 @router.get("/{document_id}/download-url", response_model=ApiResponse[DocumentDownloadResponse])
 def download(document_id: DocumentId, query: Annotated[NoQuery, Query()], db: DB, actor: Reader):
     return success(data=portal_service.download(db, document_id))
+
+
+@router.get("/{document_id}/extraction-results", response_model=ApiResponse[PortalExtractionResults])
+def extraction_results(document_id: DocumentId, query: Annotated[NoQuery, Query()], db: DB, actor: Reader):
+    return success(data=confirmed_results(db, document_id))

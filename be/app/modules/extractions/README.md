@@ -397,3 +397,47 @@ pagination, retry, approve/correct/reject, and review history. Selecting evidenc
 jumps to its source page. Highlighting applies to the saved source text using
 Unicode code-point offsets. The current schema has no PDF bounding boxes, so
 there is no claim of pixel-accurate highlights over scanned PDF pages.
+
+## Student confirmed results
+
+`GET /api/v1/portal/documents/{document_id}/extraction-results` requires an active
+STUDENT/STAFF/ADMIN session and a published, non-deleted document. It accepts no
+query parameters: clients cannot select historical versions, runs or unreviewed
+fields. Responses are private/no-store and contain `document_id`, `version_id`,
+`version_number` and four groups (`deadline`, `obligation`, `applicable_subject`,
+`legal_basis`). Every group is present, including empty groups.
+
+Selection rules:
+
+- Use only the current document version and its newest completed run (creation
+  time, then ID). A pending/failed rerun leaves confirmed results available while
+  its source is unchanged. Once a newer run completes, old approvals are not used
+  as fallback, even when the new result is empty or awaiting review.
+- The version must still be parsed, with the same parser version, parse timestamp
+  and source fingerprint as that run. Reprocessing immediately suppresses stale
+  results. Changes to Gemini configuration alone do not revoke human approvals.
+- Include only approved fields with a review revision/date and intact evidence
+  belonging to the current source. Return `reviewed_value` when set, otherwise
+  `raw_value`, under the single public property `value`.
+- Public evidence includes only its ID, page, section title and original quote.
+  Internal normalized proposals, rules, run errors, reviewer identities/notes,
+  storage keys and historical segment snapshots are not serialized.
+
+Students open **Tra cứu → Chi tiết → Thông tin đã xác nhận** (also available from
+saved documents). Each evidence button opens **Xem PDF** at its source page and
+keeps the confirmed value and quote visible above the reader. Unknown pages and
+non-PDF files retain the quote without guessing a page. Both the result client
+and PDF endpoint verify that the selected version is still current.
+
+Verification uses `tests/postgres/test_portal_extractions.py` and the frontend
+`test:portal-extractions` / `test:portal-extractions-flow` scripts. The full
+disposable integration harness can be run from `fe/` with Node 22+:
+
+```bash
+NEXT_DIST_DIR=.next-student-extractions npm run build
+TEST_NEXT_DIST_DIR=.next-student-extractions bash tests/run-bookmarks-smoke.sh
+```
+
+The harness includes existing bookmark/form regression tests, seeds a five-page
+test PDF and replaces only the R2 transport for the student preview. It does not
+call live Gemini/R2 or change application data.
