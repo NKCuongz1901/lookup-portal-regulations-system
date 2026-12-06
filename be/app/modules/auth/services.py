@@ -1,5 +1,5 @@
 from fastapi import HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -15,9 +15,9 @@ INVALID_CREDENTIALS = HTTPException(
 
 
 def login(db: Session, payload: LoginRequest) -> TokenResponse:
-    user = db.scalar(select(User).where(User.email == payload.email))
+    user = db.scalar(select(User).where(func.lower(User.email) == str(payload.email).strip().lower()))
 
-    if user is None:
+    if user is None or not user.is_active or user.activation_pending:
         raise INVALID_CREDENTIALS
 
     if not verify_password(payload.password, user.password_hash):

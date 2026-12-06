@@ -18,6 +18,8 @@ from app.modules.forms.router import router as forms_router
 from app.modules.forms.group_router import router as procedure_groups_router
 from app.modules.forms.portal_router import router as portal_forms_router
 from app.modules.bookmarks.router import router as bookmarks_router
+from app.modules.users.import_router import router as student_import_router
+from app.modules.auth.activation_router import router as activation_router
 
 app = FastAPI(
     title="University Regulations API",
@@ -28,6 +30,8 @@ app = FastAPI(
 api_v1 = APIRouter(prefix="/api/v1")
 api_v1.include_router(auth_router)
 api_v1.include_router(users_router)
+api_v1.include_router(student_import_router)
+api_v1.include_router(activation_router)
 api_v1.include_router(document_metadata_router)
 api_v1.include_router(documents_router)
 api_v1.include_router(portal_documents_router)
@@ -45,6 +49,7 @@ async def private_form_responses(request: Request, call_next):
     path = request.url.path
     if any(path == prefix or path.startswith(prefix + "/") for prefix in (
         "/api/v1/forms", "/api/v1/procedure-groups", "/api/v1/portal/forms", "/api/v1/portal/bookmarks",
+        "/api/v1/users", "/api/v1/auth/activation",
     )) or (path.startswith("/api/v1/portal/documents/") and path.endswith("/forms")):
         response.headers["Cache-Control"] = "private, no-store"
     return response
@@ -73,12 +78,16 @@ async def validation_exception_handler(
     request: Request,
     exc: RequestValidationError,
 ) -> JSONResponse:
+    errors = exc.errors()
+    if request.url.path.startswith("/api/v1/auth/"):
+        # Do not echo submitted passwords or activation tokens in error payloads.
+        errors = [{"loc": error["loc"], "msg": error["msg"], "type": error["type"]} for error in errors]
     return JSONResponse(
         status_code=422,
         content={
             "message": "Validation error",
             "status_code": 422,
-            "data": jsonable_encoder(exc.errors()),
+            "data": jsonable_encoder(errors),
             "meta": None,
         },
     )

@@ -14,7 +14,7 @@ from app.modules.documents.registry import (
     Tag,
 )
 from app.modules.roles.models import Role
-from app.modules.users.models import User
+from app.modules.users.models import StudentInvitation, User
 from app.modules.bookmarks.models import Bookmark
 from app.modules.extractions.models import ExtractionRun, ExtractedField, FieldEvidence, FieldReview
 from app.modules.forms.models import (
@@ -24,6 +24,7 @@ from app.modules.forms.models import (
 __all__ = [
     "Bookmark",
     "User",
+    "StudentInvitation",
     "Role",
     "UserRole",
     "DocumentType",

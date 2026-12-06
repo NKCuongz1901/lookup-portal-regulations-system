@@ -31,7 +31,7 @@ def get_current_user(
         .where(User.id == user_id)
     )
 
-    if user is None or not user.is_active:
+    if user is None or not user.is_active or user.activation_pending:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Could not validate credentials",

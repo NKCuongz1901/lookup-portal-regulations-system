@@ -1,3 +1,4 @@
+from typing import Literal
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -12,6 +13,18 @@ class Settings(BaseSettings):
     JWT_SECRET_KEY: str
     JWT_ALGORITHM: str
     ACCESS_TOKEN_EXPIRE_MINUTES: int
+
+    # Student invitations. File delivery is an explicit local-development option.
+    PORTAL_PUBLIC_URL: str = "http://localhost:3000"
+    ACTIVATION_EXPIRE_HOURS: int = Field(default=48, ge=1, le=168)
+    EMAIL_BACKEND: Literal["disabled", "smtp", "file"] = "disabled"
+    EMAIL_FROM: str = ""
+    EMAIL_FILE_DIRECTORY: str = ".cache/activation-emails"
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = Field(default=587, ge=1, le=65535)
+    SMTP_USERNAME: str = ""
+    SMTP_PASSWORD: SecretStr = Field(default=SecretStr(""), repr=False)
+    SMTP_SECURITY: Literal["starttls", "ssl"] = "starttls"
 
     # R2
     R2_ACCOUNT_ID: str

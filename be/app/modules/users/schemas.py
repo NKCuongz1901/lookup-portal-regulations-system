@@ -1,4 +1,5 @@
 from enum import Enum
+from datetime import datetime
 from typing import TYPE_CHECKING
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
@@ -37,6 +38,9 @@ class UserListItem(BaseModel):
     student_code: str | None
     is_active: bool
     roles: list[str]
+    activation_pending: bool = False
+    invitation_status: str | None = None
+    invitation_expires_at: datetime | None = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -49,4 +53,7 @@ class UserListItem(BaseModel):
             student_code=user.student_code,
             is_active=user.is_active,
             roles=[ur.role.code for ur in user.user_roles],
+            activation_pending=user.activation_pending,
+            invitation_status=user.activation_invitation.delivery_status if user.activation_invitation else None,
+            invitation_expires_at=user.activation_invitation.expires_at if user.activation_invitation else None,
         )

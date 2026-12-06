@@ -18,7 +18,7 @@ def list_users(
 ) -> tuple[list[User], int]:
     stmt = (
         select(User)
-        .options(selectinload(User.user_roles).selectinload(UserRole.role))
+        .options(selectinload(User.user_roles).selectinload(UserRole.role), selectinload(User.activation_invitation))
         .order_by(User.id)
     )
     count_stmt = select(func.count()).select_from(User)
@@ -26,6 +26,7 @@ def list_users(
     if search and search.strip():
         pattern = f"%{search.strip()}%"
         filters = or_(
+            User.full_name.ilike(pattern),
             User.email.ilike(pattern),
             User.student_code.ilike(pattern),
         )
@@ -63,6 +64,9 @@ def create_user(
     payload: UserCreateRequest,
     current_user: User,
 ) -> User:
+    if payload.role.value == "STUDENT":
+        raise HTTPException(422, "Vui lòng import danh sách sinh viên do nhà trường cấp.")
+    payload.email = str(payload.email).strip().lower()
     caller_roles = {ur.role.code for ur in current_user.user_roles}
 
     if "ADMIN" in caller_roles:
@@ -81,7 +85,7 @@ def create_user(
             detail=f"You cannot create a user with role {payload.role.value}",
         )
 
-    if db.scalar(select(User).where(User.email == payload.email)):
+    if db.scalar(select(User).where(func.lower(User.email) == payload.email)):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Email already exists",
