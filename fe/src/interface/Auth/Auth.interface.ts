@@ -7,6 +7,9 @@ export interface CurrentUser {
   student_code: string | null;
   is_active: boolean;
   roles: Role[];
+  activation_pending?: boolean;
+  invitation_status?: "pending" | "sent" | "failed" | "local" | null;
+  invitation_expires_at?: string | null;
 }
 
 export interface LoginPayload {
