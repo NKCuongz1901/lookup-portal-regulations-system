@@ -39,6 +39,7 @@ function Header() {
       <DauBrand />{navigation()}
       <div className={styles.headerActions}>
         {user ? <Dropdown menu={{ items: [
+          { key: "profile", label: <Link href="/tai-khoan">Thông tin tài khoản</Link>, icon: <UserOutlined /> },
           { key: "bookmarks", label: <Link href="/tai-lieu-da-luu">Tài liệu đã lưu</Link>, icon: <BookOutlined /> },
           { key: "signout", label: "Đăng xuất", icon: <LogoutOutlined />, onClick: logout },
         ] }} trigger={["click"]}>
