@@ -1,0 +1,30 @@
+{
+  "documents": [
+    {
+      "id": 2,
+      "code": "QC-2026-001",
+      "title": "Quy chế đào tạo",
+      "status": "published"
+    },
+    {
+      "id": 3,
+      "code": "QDDT-2026-22-100",
+      "title": "Quy chế đào tạo 2026",
+      "status": "published"
+    },
+    {
+      "id": 4,
+      "code": "SP00003",
+      "title": "Quy chế đào tạo",
+      "status": "published"
+    }
+  ],
+  "forms": [
+    {
+      "id": 1,
+      "code": "SP00003",
+      "title": "Đơn đề nghị miễn giảm học phí",
+      "status": "published"
+    }
+  ]
+}

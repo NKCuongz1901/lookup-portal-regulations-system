@@ -1,0 +1,695 @@
+[
+  {
+    "document": "hp",
+    "run_id": 9,
+    "fields": [
+      {
+        "id": 30,
+        "key": "legal_basis",
+        "value": "Căn cứ Quyết định số DEMO-02/QĐ-DAU ngày 01/11/2026 về chính sách hỗ trợ người học.",
+        "normalized": {
+          "issue_date": "2026-11-01",
+          "document_type": "decision",
+          "reference_text": "Căn cứ Quyết định số DEMO-02/QĐ-DAU ngày 01/11/2026 về chính sách hỗ trợ người học.",
+          "document_number": "DEMO-02/QĐ-DAU"
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 1,
+            "quote": "Căn cứ Quyết định số DEMO-02/QĐ-DAU ngày 01/11/2026 về chính sách hỗ trợ người học.",
+            "section": "Chương I. Phạm vi và căn cứ / Điều 1. Căn cứ ban hành"
+          }
+        ]
+      },
+      {
+        "id": 31,
+        "key": "applicable_subject",
+        "value": "sinh viên đại học chính quy có hoàn cảnh khó khăn hoặc thuộc diện được hỗ trợ học phí theo danh sách xác nhận của Phòng Công tác Sinh viên.",
+        "normalized": {
+          "text": "sinh viên đại học chính quy có hoàn cảnh khó khăn hoặc thuộc diện được hỗ trợ học phí theo danh sách xác nhận của Phòng Công tác Sinh viên."
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 1,
+            "quote": "sinh viên đại học chính quy có hoàn cảnh khó khăn hoặc thuộc diện được hỗ trợ học phí theo danh sách xác nhận của Phòng Công tác Sinh viên.",
+            "section": "Chương I. Phạm vi và căn cứ / Điều 2. Đối tượng áp dụng"
+          }
+        ]
+      },
+      {
+        "id": 32,
+        "key": "obligation",
+        "value": "Sinh viên phải kê khai đầy đủ thông tin, đính kèm giấy tờ chứng minh và chịu trách nhiệm về tính chính xác của hồ sơ.",
+        "normalized": {
+          "subject": "Sinh viên",
+          "requirement": "Kê khai đầy đủ thông tin, đính kèm giấy tờ chứng minh và chịu trách nhiệm về tính chính xác của hồ sơ."
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 2,
+            "quote": "Sinh viên phải kê khai đầy đủ thông tin, đính kèm giấy tờ chứng minh và chịu trách nhiệm về tính chính xác của hồ sơ.",
+            "section": "Chương II. Hồ sơ và trách nhiệm / Điều 5. Nghĩa vụ của sinh viên"
+          }
+        ]
+      },
+      {
+        "id": 33,
+        "key": "obligation",
+        "value": "Sinh viên phải sử dụng email đã đăng ký để nhận thông báo bổ sung hồ sơ.",
+        "normalized": {
+          "subject": "Sinh viên",
+          "requirement": "Sử dụng email đã đăng ký để nhận thông báo bổ sung hồ sơ."
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 2,
+            "quote": "Sinh viên phải sử dụng email đã đăng ký để nhận thông báo bổ sung hồ sơ.",
+            "section": "Chương II. Hồ sơ và trách nhiệm / Điều 5. Nghĩa vụ của sinh viên"
+          }
+        ]
+      },
+      {
+        "id": 34,
+        "key": "obligation",
+        "value": "Sinh viên phải nộp hồ sơ đề nghị miễn, giảm học phí trước 17 giờ ngày 25/12/2026 tại Phòng Công tác Sinh viên.",
+        "normalized": {
+          "subject": "Sinh viên",
+          "requirement": "Nộp hồ sơ đề nghị miễn, giảm học phí trước 17 giờ ngày 25/12/2026 tại Phòng Công tác Sinh viên."
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 3,
+            "quote": "Sinh viên phải nộp hồ sơ đề nghị miễn, giảm học phí trước 17 giờ ngày 25/12/2026 tại Phòng Công tác Sinh viên.",
+            "section": "Chương III. Thời hạn và kết quả / Điều 7. Hạn nộp hồ sơ"
+          }
+        ]
+      },
+      {
+        "id": 35,
+        "key": "deadline",
+        "value": "trước 17 giờ ngày 25/12/2026",
+        "normalized": {
+          "date": "2026-12-25",
+          "kind": "absolute",
+          "boundary": "before"
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 3,
+            "quote": "trước 17 giờ ngày 25/12/2026",
+            "section": "Chương III. Thời hạn và kết quả / Điều 7. Hạn nộp hồ sơ"
+          }
+        ]
+      },
+      {
+        "id": 36,
+        "key": "obligation",
+        "value": "Sinh viên có hồ sơ chưa đầy đủ phải hoàn tất bổ sung trước ngày 30/12/2026.",
+        "normalized": {
+          "subject": "Sinh viên có hồ sơ chưa đầy đủ",
+          "requirement": "Hoàn tất bổ sung hồ sơ trước ngày 30/12/2026."
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 3,
+            "quote": "Sinh viên có hồ sơ chưa đầy đủ phải hoàn tất bổ sung trước ngày 30/12/2026.",
+            "section": "Chương III. Thời hạn và kết quả / Điều 8. Bổ sung hồ sơ"
+          }
+        ]
+      },
+      {
+        "id": 37,
+        "key": "deadline",
+        "value": "trước ngày 30/12/2026",
+        "normalized": {
+          "date": "2026-12-30",
+          "kind": "absolute",
+          "boundary": "before"
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 3,
+            "quote": "trước ngày 30/12/2026",
+            "section": "Chương III. Thời hạn và kết quả / Điều 8. Bổ sung hồ sơ"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "document": "dt",
+    "run_id": 10,
+    "fields": [
+      {
+        "id": 38,
+        "key": "legal_basis",
+        "value": "Căn cứ Quyết định số DEMO-01/QĐ-DAU ngày 15/08/2026 về kế hoạch đào tạo năm học 2026-2027.",
+        "normalized": {
+          "issue_date": "2026-08-15",
+          "document_type": "decision",
+          "reference_text": "Căn cứ Quyết định số DEMO-01/QĐ-DAU ngày 15/08/2026 về kế hoạch đào tạo năm học 2026-2027.",
+          "document_number": "DEMO-01/QĐ-DAU"
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 1,
+            "quote": "Căn cứ Quyết định số DEMO-01/QĐ-DAU ngày 15/08/2026 về kế hoạch đào tạo năm học 2026-2027.",
+            "section": "Chương I. Quy định chung / Điều 1. Căn cứ ban hành"
+          }
+        ]
+      },
+      {
+        "id": 39,
+        "key": "applicable_subject",
+        "value": "sinh viên đại học chính quy của Trường Đại học Kiến trúc Đà Nẵng và cán bộ phụ trách công tác đào tạo.",
+        "normalized": {
+          "text": "sinh viên đại học chính quy của Trường Đại học Kiến trúc Đà Nẵng và cán bộ phụ trách công tác đào tạo"
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 1,
+            "quote": "sinh viên đại học chính quy của Trường Đại học Kiến trúc Đà Nẵng và cán bộ phụ trách công tác đào tạo.",
+            "section": "Chương I. Quy định chung / Điều 2. Đối tượng áp dụng"
+          },
+          {
+            "page": 1,
+            "quote": "Điều 2. Đối tượng áp dụng",
+            "section": "Chương I. Quy định chung / Điều 2. Đối tượng áp dụng"
+          }
+        ]
+      },
+      {
+        "id": 40,
+        "key": "deadline",
+        "value": "Sinh viên phải hoàn thành đăng ký học phần học kỳ II trước ngày 15/01/2027.",
+        "normalized": {
+          "date": "2027-01-15",
+          "kind": "absolute",
+          "boundary": "before"
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 2,
+            "quote": "Sinh viên phải hoàn thành đăng ký học phần học kỳ II trước ngày 15/01/2027.",
+            "section": "Chương II. Đăng ký học phần và xử lý học vụ / Điều 4. Thời hạn đăng ký"
+          }
+        ]
+      },
+      {
+        "id": 41,
+        "key": "deadline",
+        "value": "Hồ sơ điều chỉnh đăng ký được tiếp nhận đến hết ngày 22/01/2027.",
+        "normalized": {
+          "date": "2027-01-22",
+          "kind": "absolute",
+          "boundary": "on_or_before"
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 2,
+            "quote": "Hồ sơ điều chỉnh đăng ký được tiếp nhận đến hết ngày 22/01/2027.",
+            "section": "Chương II. Đăng ký học phần và xử lý học vụ / Điều 4. Thời hạn đăng ký"
+          }
+        ]
+      },
+      {
+        "id": 42,
+        "key": "obligation",
+        "value": "1. Sinh viên phải kiểm tra điều kiện tiên quyết, lịch học và tổng số tín chỉ trước khi xác nhận đăng ký.",
+        "normalized": {
+          "subject": "Sinh viên",
+          "requirement": "kiểm tra điều kiện tiên quyết, lịch học và tổng số tín chỉ trước khi xác nhận đăng ký"
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 2,
+            "quote": "1. Sinh viên phải kiểm tra điều kiện tiên quyết, lịch học và tổng số tín chỉ trước khi xác nhận đăng ký.",
+            "section": "Chương II. Đăng ký học phần và xử lý học vụ / Điều 5. Nghĩa vụ của sinh viên / Khoản 1"
+          }
+        ]
+      },
+      {
+        "id": 43,
+        "key": "obligation",
+        "value": "2. Sinh viên phải gửi đơn đề nghị điều chỉnh học phần đến Phòng Đào tạo nếu phát hiện thông tin chưa chính xác.",
+        "normalized": {
+          "subject": "Sinh viên",
+          "requirement": "gửi đơn đề nghị điều chỉnh học phần đến Phòng Đào tạo nếu phát hiện thông tin chưa chính xác"
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 2,
+            "quote": "2. Sinh viên phải gửi đơn đề nghị điều chỉnh học phần đến Phòng Đào tạo nếu phát hiện thông tin chưa chính xác.",
+            "section": "Chương II. Đăng ký học phần và xử lý học vụ / Điều 5. Nghĩa vụ của sinh viên / Khoản 2"
+          }
+        ]
+      },
+      {
+        "id": 44,
+        "key": "obligation",
+        "value": "Phòng Đào tạo có trách nhiệm kiểm tra hồ sơ và thông báo kết quả trong vòng 05 ngày làm việc kể từ ngày nhận đủ hồ sơ hợp lệ.",
+        "normalized": {
+          "subject": "Phòng Đào tạo",
+          "requirement": "kiểm tra hồ sơ và thông báo kết quả trong vòng 05 ngày làm việc kể từ ngày nhận đủ hồ sơ hợp lệ"
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 2,
+            "quote": "Phòng Đào tạo có trách nhiệm kiểm tra hồ sơ và thông báo kết quả trong vòng 05 ngày làm việc kể từ ngày nhận đủ hồ sơ hợp lệ.",
+            "section": "Chương II. Đăng ký học phần và xử lý học vụ / Điều 6. Trách nhiệm giải quyết"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "document": "hb",
+    "run_id": 11,
+    "fields": [
+      {
+        "id": 45,
+        "key": "legal_basis",
+        "value": "Quyết định số DEMO-03/QĐ-DAU ngày 01/12/2026",
+        "normalized": {
+          "issue_date": "2026-12-01",
+          "document_type": "decision",
+          "reference_text": "Quyết định số DEMO-03/QĐ-DAU ngày 01/12/2026",
+          "document_number": "DEMO-03/QĐ-DAU"
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 1,
+            "quote": "Quyết định số DEMO-03/QĐ-DAU ngày 01/12/2026",
+            "section": "Điều 1. Căn cứ và đối tượng"
+          }
+        ]
+      },
+      {
+        "id": 46,
+        "key": "applicable_subject",
+        "value": "sinh viên đại học chính quy có kết quả học tập từ 3,20/4,00 và điểm rèn luyện từ 80 trở lên trong học kỳ xét học bổng.",
+        "normalized": {
+          "text": "sinh viên đại học chính quy có kết quả học tập từ 3,20/4,00 và điểm rèn luyện từ 80 trở lên trong học kỳ xét học bổng"
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 1,
+            "quote": "sinh viên đại học chính quy có kết quả học tập từ 3,20/4,00 và điểm rèn luyện từ 80 trở lên trong học kỳ xét học bổng.",
+            "section": "Điều 1. Căn cứ và đối tượng"
+          },
+          {
+            "page": 1,
+            "quote": "Thông báo áp dụng đối với sinh viên đại học chính quy có kết quả học tập từ 3,20/4,00 và điểm rèn luyện từ 80 trở lên trong học kỳ xét học bổng.",
+            "section": "Điều 1. Căn cứ và đối tượng"
+          }
+        ]
+      },
+      {
+        "id": 47,
+        "key": "obligation",
+        "value": "Sinh viên phải nộp đơn đăng ký xét học bổng DEMO-BM-HB, bảng điểm và bản xác nhận kết quả rèn luyện.",
+        "normalized": {
+          "subject": "Sinh viên",
+          "requirement": "Nộp đơn đăng ký xét học bổng DEMO-BM-HB, bảng điểm và bản xác nhận kết quả rèn luyện."
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 1,
+            "quote": "Sinh viên phải nộp đơn đăng ký xét học bổng DEMO-BM-HB, bảng điểm và bản xác nhận kết quả rèn luyện.",
+            "section": "Điều 2. Hồ sơ đề nghị"
+          }
+        ]
+      },
+      {
+        "id": 48,
+        "key": "obligation",
+        "value": "Sinh viên phải kiểm tra thông tin tài khoản ngân hàng trước khi gửi hồ sơ.",
+        "normalized": {
+          "subject": "Sinh viên",
+          "requirement": "Kiểm tra thông tin tài khoản ngân hàng trước khi gửi hồ sơ."
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 1,
+            "quote": "Sinh viên phải kiểm tra thông tin tài khoản ngân hàng trước khi gửi hồ sơ.",
+            "section": "Điều 2. Hồ sơ đề nghị"
+          }
+        ]
+      },
+      {
+        "id": 49,
+        "key": "deadline",
+        "value": "Hạn cuối nhận hồ sơ xét học bổng là ngày 05/01/2027.",
+        "normalized": {
+          "date": "2027-01-05",
+          "kind": "absolute",
+          "boundary": "on_or_before"
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 1,
+            "quote": "Hạn cuối nhận hồ sơ xét học bổng là ngày 05/01/2027.",
+            "section": "Điều 3. Thời hạn"
+          }
+        ]
+      },
+      {
+        "id": 50,
+        "key": "deadline",
+        "value": "Phòng Công tác Sinh viên công bố danh sách dự kiến trước ngày 20/01/2027.",
+        "normalized": {
+          "date": "2027-01-20",
+          "kind": "absolute",
+          "boundary": "before"
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 1,
+            "quote": "Phòng Công tác Sinh viên công bố danh sách dự kiến trước ngày 20/01/2027.",
+            "section": "Điều 3. Thời hạn"
+          }
+        ]
+      },
+      {
+        "id": 51,
+        "key": "deadline",
+        "value": "Sinh viên gửi đề nghị rà soát kết quả đến Phòng Công tác Sinh viên trước ngày 25/01/2027",
+        "normalized": {
+          "date": "2027-01-25",
+          "kind": "absolute",
+          "boundary": "before"
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 1,
+            "quote": "Sinh viên gửi đề nghị rà soát kết quả đến Phòng Công tác Sinh viên trước ngày 25/01/2027",
+            "section": "Điều 4. Phản hồi kết quả"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "document": "bl",
+    "run_id": 12,
+    "fields": [
+      {
+        "id": 52,
+        "key": "legal_basis",
+        "value": "Quy chế đào tạo số DEMO-QC-DT-2026 có hiệu lực từ ngày 01/09/2026.",
+        "normalized": {
+          "issue_date": "2026-09-01",
+          "document_type": "regulation",
+          "reference_text": "Quy chế đào tạo số DEMO-QC-DT-2026 có hiệu lực từ ngày 01/09/2026.",
+          "document_number": "DEMO-QC-DT-2026"
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 1,
+            "quote": "Quy chế đào tạo số DEMO-QC-DT-2026 có hiệu lực từ ngày 01/09/2026.",
+            "section": "Điều 1. Căn cứ áp dụng"
+          }
+        ]
+      },
+      {
+        "id": 53,
+        "key": "applicable_subject",
+        "value": "sinh viên đang theo học có nhu cầu tạm dừng học tập vì sức khỏe, hoàn cảnh gia đình hoặc lý do cá nhân phù hợp với quy chế.",
+        "normalized": {
+          "text": "sinh viên đang theo học có nhu cầu tạm dừng học tập vì sức khỏe, hoàn cảnh gia đình hoặc lý do cá nhân phù hợp với quy chế."
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 1,
+            "quote": "sinh viên đang theo học có nhu cầu tạm dừng học tập vì sức khỏe, hoàn cảnh gia đình hoặc lý do cá nhân phù hợp với quy chế.",
+            "section": "Điều 2. Đối tượng"
+          }
+        ]
+      },
+      {
+        "id": 54,
+        "key": "obligation",
+        "value": "Sinh viên phải nộp đơn DEMO-BM-BL, giấy tờ chứng minh lý do và xác nhận của cố vấn học tập đến Phòng Đào tạo trước ngày 08/01/2027.",
+        "normalized": {
+          "subject": "Sinh viên",
+          "requirement": "Nộp đơn DEMO-BM-BL, giấy tờ chứng minh lý do và xác nhận của cố vấn học tập đến Phòng Đào tạo trước ngày 08/01/2027."
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 1,
+            "quote": "Sinh viên phải nộp đơn DEMO-BM-BL, giấy tờ chứng minh lý do và xác nhận của cố vấn học tập đến Phòng Đào tạo trước ngày 08/01/2027.",
+            "section": "Điều 3. Hồ sơ bảo lưu"
+          }
+        ]
+      },
+      {
+        "id": 55,
+        "key": "deadline",
+        "value": "trước ngày 08/01/2027",
+        "normalized": {
+          "date": "2027-01-08",
+          "kind": "absolute",
+          "boundary": "before"
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 1,
+            "quote": "trước ngày 08/01/2027",
+            "section": "Điều 3. Hồ sơ bảo lưu"
+          }
+        ]
+      },
+      {
+        "id": 56,
+        "key": "obligation",
+        "value": "Sinh viên phải nộp đơn trở lại học DEMO-BM-NHL trước ngày 15/01/2027",
+        "normalized": {
+          "subject": "Sinh viên",
+          "requirement": "Nộp đơn trở lại học DEMO-BM-NHL trước ngày 15/01/2027."
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 1,
+            "quote": "Sinh viên phải nộp đơn trở lại học DEMO-BM-NHL trước ngày 15/01/2027",
+            "section": "Điều 4. Trở lại học"
+          }
+        ]
+      },
+      {
+        "id": 57,
+        "key": "deadline",
+        "value": "trước ngày 15/01/2027",
+        "normalized": {
+          "date": "2027-01-15",
+          "kind": "absolute",
+          "boundary": "before"
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 1,
+            "quote": "trước ngày 15/01/2027",
+            "section": "Điều 4. Trở lại học"
+          }
+        ]
+      },
+      {
+        "id": 58,
+        "key": "deadline",
+        "value": "trong vòng 05 ngày làm việc",
+        "normalized": {
+          "kind": "relative",
+          "unit": "day",
+          "amount": 5,
+          "anchor_text": "kể từ ngày nhận hồ sơ đầy đủ",
+          "working_days": true
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 1,
+            "quote": "trong vòng 05 ngày làm việc",
+            "section": "Điều 5. Thời gian giải quyết"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "document": "tn",
+    "run_id": 13,
+    "fields": [
+      {
+        "id": 59,
+        "key": "legal_basis",
+        "value": "Quy chế đào tạo số DEMO-QC-DT-2026",
+        "normalized": {
+          "document_type": "regulation",
+          "document_number": "DEMO-QC-DT-2026",
+          "reference_text": "Quy chế đào tạo số DEMO-QC-DT-2026"
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 1,
+            "quote": "Quy chế đào tạo số DEMO-QC-DT-2026",
+            "section": "Điều 1. Căn cứ"
+          },
+          {
+            "page": 1,
+            "quote": "Điều 1. Căn cứ",
+            "section": "Điều 1. Căn cứ"
+          }
+        ]
+      },
+      {
+        "id": 60,
+        "key": "applicable_subject",
+        "value": "Sinh viên năm cuối đã hoàn thành chương trình đào tạo, chuẩn đầu ra và nghĩa vụ tài chính",
+        "normalized": {
+          "text": "Sinh viên năm cuối đã hoàn thành chương trình đào tạo, chuẩn đầu ra và nghĩa vụ tài chính"
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 1,
+            "quote": "Sinh viên năm cuối đã hoàn thành chương trình đào tạo, chuẩn đầu ra và nghĩa vụ tài chính",
+            "section": "Điều 2. Đối tượng"
+          },
+          {
+            "page": 1,
+            "quote": "Điều 2. Đối tượng",
+            "section": "Điều 2. Đối tượng"
+          }
+        ]
+      },
+      {
+        "id": 61,
+        "key": "obligation",
+        "value": "Sinh viên phải nộp đơn DEMO-BM-TN kèm bảng điểm và chứng nhận chuẩn đầu ra trước ngày 28/02/2027.",
+        "normalized": {
+          "subject": "Sinh viên",
+          "requirement": "nộp đơn DEMO-BM-TN kèm bảng điểm và chứng nhận chuẩn đầu ra trước ngày 28/02/2027"
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 1,
+            "quote": "Sinh viên phải nộp đơn DEMO-BM-TN kèm bảng điểm và chứng nhận chuẩn đầu ra trước ngày 28/02/2027.",
+            "section": "Điều 3. Hồ sơ và hạn nộp"
+          },
+          {
+            "page": 1,
+            "quote": "Điều 3. Hồ sơ và hạn nộp",
+            "section": "Điều 3. Hồ sơ và hạn nộp"
+          }
+        ]
+      },
+      {
+        "id": 62,
+        "key": "deadline",
+        "value": "trước ngày 28/02/2027",
+        "normalized": {
+          "kind": "absolute",
+          "date": "2027-02-28",
+          "boundary": "before"
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 1,
+            "quote": "trước ngày 28/02/2027",
+            "section": "Điều 3. Hồ sơ và hạn nộp"
+          },
+          {
+            "page": 1,
+            "quote": "Điều 3. Hồ sơ và hạn nộp",
+            "section": "Điều 3. Hồ sơ và hạn nộp"
+          },
+          {
+            "page": 1,
+            "quote": "Sinh viên phải nộp đơn DEMO-BM-TN kèm bảng điểm và chứng nhận chuẩn đầu ra trước ngày 28/02/2027.",
+            "section": "Điều 3. Hồ sơ và hạn nộp"
+          }
+        ]
+      },
+      {
+        "id": 63,
+        "key": "obligation",
+        "value": "Phòng Đào tạo phải đối chiếu kết quả học tập và thông báo hồ sơ cần bổ sung trước ngày 10/03/2027.",
+        "normalized": {
+          "subject": "Phòng Đào tạo",
+          "requirement": "đối chiếu kết quả học tập và thông báo hồ sơ cần bổ sung trước ngày 10/03/2027"
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 1,
+            "quote": "Phòng Đào tạo phải đối chiếu kết quả học tập và thông báo hồ sơ cần bổ sung trước ngày 10/03/2027.",
+            "section": "Điều 4. Kiểm tra hồ sơ"
+          },
+          {
+            "page": 1,
+            "quote": "Điều 4. Kiểm tra hồ sơ",
+            "section": "Điều 4. Kiểm tra hồ sơ"
+          }
+        ]
+      },
+      {
+        "id": 64,
+        "key": "deadline",
+        "value": "trước ngày 10/03/2027",
+        "normalized": {
+          "kind": "absolute",
+          "date": "2027-03-10",
+          "boundary": "before"
+        },
+        "review_status": "pending",
+        "evidence": [
+          {
+            "page": 1,
+            "quote": "trước ngày 10/03/2027",
+            "section": "Điều 4. Kiểm tra hồ sơ"
+          },
+          {
+            "page": 1,
+            "quote": "Điều 4. Kiểm tra hồ sơ",
+            "section": "Điều 4. Kiểm tra hồ sơ"
+          },
+          {
+            "page": 1,
+            "quote": "Phòng Đào tạo phải đối chiếu kết quả học tập và thông báo hồ sơ cần bổ sung trước ngày 10/03/2027.",
+            "section": "Điều 4. Kiểm tra hồ sơ"
+          }
+        ]
+      }
+    ]
+  }
+]
